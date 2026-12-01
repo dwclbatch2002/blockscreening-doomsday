@@ -215,9 +215,9 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
   <input id="dadname" type="text" maxlength="80" autocomplete="off" placeholder="Full name of the ticket holder" style="width:100%;box-sizing:border-box">
   <label for="dadamt">Amount you actually received (pesos)</label>
   <input id="dadamt" type="text" inputmode="decimal" autocomplete="off" placeholder="Check your GCash or bank app" style="width:100%;box-sizing:border-box">
-  <label for="dadref">Payment reference number (optional)</label>
+  <label for="dadref">Payment reference number</label>
   <input id="dadref" type="text" maxlength="40" autocomplete="off" placeholder="13-digit GCash reference, or a bank reference" style="width:100%;box-sizing:border-box">
-  <label for="dadfile">Her payment screenshot (optional, recommended)</label>
+  <label for="dadfile">Attach new proof of payment</label>
   <input id="dadfile" type="file" accept="image/*" style="width:100%;box-sizing:border-box">
   <div class="err" id="daderr" role="alert" hidden></div>
   <div class="acts" style="margin-top:14px;justify-content:flex-end"><button class="btn alt sm" id="dadcancel" type="button">Cancel</button><button class="btn sm" id="dadgo" type="button">Add ticket</button></div>
@@ -795,6 +795,8 @@ $('dadgo').onclick = async () => {
   if (!isFinite(got)) return err('Type the amount you received.');
   if (Math.abs(got - q.due) > 0.005) return err(`You entered ${peso(got)} but the amount due is ${peso(q.due)}. The ticket was NOT added. Check what you received.`);
   const ref = $('dadref').value.replace(/\s/g, ''), file = $('dadfile').files[0];
+  if (!ref) return err('Enter the payment reference number of the new payment.');
+  if (!file) return err('Attach the new proof of payment (screenshot) before adding the ticket.');
   $('dadgo').disabled = true; $('dadgo').textContent = file ? 'Uploading…' : 'Adding…';
   let path = null;
   try {
@@ -807,7 +809,7 @@ $('dadgo').onclick = async () => {
     const r = await sb.rpc('admin_add_ticket', { p_id: o.id, p_holder: name, p_received: Math.round(got), p_ref: ref || null, p_proof_path: path });
     if (r.error) { if (path) await sb.storage.from('proofs').remove([path]); throw new Error(missing(r.error.message)); }
     $('dadd').close(); chime(); await loadAll(true);
-    await ui.alert(`Added ticket ${r.data} for ${name} to ${o.code}.\n\nThe order is now ${q.new_qty} tickets, ${peso(q.new_total)}.${path ? ' The payment screenshot is saved (open View Proof on this order).' : ' No screenshot was attached.'} The buyer's order link already shows the new ticket. She can reserve a seat for it on the seat page with that ticket number.`, { title: 'Ticket added' });
+    await ui.alert(`Added ticket ${r.data} for ${name} to ${o.code}.\n\nThe order is now ${q.new_qty} tickets, ${peso(q.new_total)}.${path ? ' The new proof of payment is saved (open View Proof on this order).' : ''} The buyer's order link already shows the new ticket. The buyer can reserve a seat for it on the seat page with that ticket number.`, { title: 'Ticket added' });
   } catch (e) { err(e.message || String(e)); $('dadgo').disabled = false; $('dadgo').textContent = 'Add ticket'; }
 };
 function buildMsg(o) {
