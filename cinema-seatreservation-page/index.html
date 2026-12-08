@@ -92,7 +92,7 @@ input[aria-invalid="true"]{border-color:#ff6b81;box-shadow:0 0 0 3px rgba(255,10
 </div>
 <script>
 const cp=t=>(window.ui?ui.prompt('Select the text below and copy it.',{title:'Copy',value:t,ok:'Done',cancel:'Close'}):Promise.resolve(prompt('Copy this:',t)));
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=id=>document.getElementById(id),MAX=5,KEY='sv1_booked';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=id=>document.getElementById(id),MAX=9,KEY='sv1_booked';
 let sel=new Set(),taken=new Set(),held=new Set(),holdUntil=0;
 const rnd=()=>Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const HID=(()=>{try{let h=sessionStorage.getItem('sv1_hold');if(!h){h=rnd();sessionStorage.setItem('sv1_hold',h)}return h}catch(_){return rnd()}})();
@@ -157,12 +157,16 @@ $('map').onclick=async e=>{let b=e.target.closest('.seat');
   if(!b&&lastDown&&Date.now()-lastDown.t<900)b=$('map').querySelector(`[data-seat="${lastDown.s}"]`);   // the map was redrawn between finger down and up: use the seat that was touched
   lastDown=null;if(!b||b.disabled)return;const s=b.dataset.seat,small=(zoom||fitZ)<.8;
   if(sel.has(s)){sel.delete(s);release(s);if(!sel.size)holdUntil=0;msg('');draw();return}
-  if(sel.size>=need()){msg(`Your order has ${need()} ticket${need()===1?'':'s'}, so you can reserve up to ${need()} seat${need()===1?'':'s'}. To change a seat, tap your selected seat to release it first.`);return}
+  if(sel.size>=need()){msg(`You are reserving seats for ${need()} ticket${need()===1?'':'s'} in this step, so you can pick up to ${need()} seat${need()===1?'':'s'}.${MORE?` The other ${MORE} ticket${MORE===1?'':'s'} in your order ${MORE===1?'is':'are'} reserved in the next step: after you confirm, you will return to your order page and tap Reserve seats again.`:''} To change a seat, tap your selected seat to release it first.`);return}
   if(busy.has(s))return;busy.add(s);b.classList.add('sel');          // show it green straight away, no red flash while the server confirms
   const{data,error}=await sb.rpc('hold_seat',{p_hold:HID,p_seat:s,p_token:TOKEN});busy.delete(s);
   if(error){msg(error.message);load();return}
   sel.add(s);holdUntil=Date.now()+data*1000;msg('');draw();ping();if(small)setZoom(1,$('map').querySelector(`[data-seat="${s}"]`))};   // one tap picks the seat, then the map zooms in on it
-let ORDER_N=0;   /* tickets in the buyer's order: the seat page never lets you add more people than that */
+let ORDER_N=0,MORE=0;
+  /* tickets of the same order that did not fit in this visit (the order page sends ?more=N), so we can tell the buyer what comes next */
+  try{const q=parseInt(new URLSearchParams(location.search).get('more')||'',10);if(q>0&&q<100){MORE=q;sessionStorage.setItem('sb_m',String(q))}else if(!new URLSearchParams(location.search).getAll('p').length){MORE=parseInt(sessionStorage.getItem('sb_m')||'0',10)||0}else sessionStorage.removeItem('sb_m')}catch(_){}
+  if(MORE){const d=document.createElement('p');d.setAttribute('role','note');d.style.cssText='margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #ffa31a;background:rgba(255,163,26,.1);line-height:1.45';d.innerHTML='<b>Your order has more tickets than fit in one step.</b> Reserve the seats for the tickets listed below first. After you confirm, you will go back to your order page, where you tap <b>Reserve seats</b> again for the remaining '+MORE+' ticket'+(MORE===1?'':'s')+'.';const f=$('f');f.insertBefore(d,f.firstChild)}
+     /* tickets in the buyer's order: the seat page never lets you add more people than that */
 const maxG=()=>ORDER_N?Math.min(ORDER_N-1,MAX):MAX;
 const syncAdd=()=>{const b=$('addg'),full=$('guests').children.length>=maxG();b.disabled=full;b.title=full?(ORDER_N===1?'Your order has 1 ticket, so there are no guests to add.':'All the tickets in your order are already listed.'):''};
 $('addg').onclick=()=>{if($('guests').children.length>=maxG())return;const d=document.createElement('div');d.className='guest';
