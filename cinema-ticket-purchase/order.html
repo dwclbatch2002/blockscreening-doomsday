@@ -702,12 +702,14 @@ function viewApproved() {
   const bad = O.tickets.filter(t => !ok(t));
   const unlocked = t => !!(t.seat || t.waived), locked = O.tickets.filter(t => ok(t) && !unlocked(t)), ready = O.tickets.filter(t => ok(t) && unlocked(t));
   const backUrl = new URL('order.html?o=' + token, location.href).href;
-  const seatHref = `${SEAT_URL}?${locked.slice(0, 6).map(t => 'p=' + encodeURIComponent(t.ref + '|' + (t.holder || O.full_name))).join('&')}&back=${encodeURIComponent(backUrl)}`;
+  const SEATS_PER_VISIT = 10;   // the seat page takes up to 10 tickets at a time (same as the 10-ticket order limit)
+  const seatHref = `${SEAT_URL}?${locked.slice(0, SEATS_PER_VISIT).map(t => 'p=' + encodeURIComponent(t.ref + '|' + (t.holder || O.full_name))).join('&')}${locked.length > SEATS_PER_VISIT ? '&more=' + (locked.length - SEATS_PER_VISIT) : ''}&back=${encodeURIComponent(backUrl)}`;
   if (!locked.length && !bad.length) { try { if (localStorage.getItem('tp_order') === token) localStorage.removeItem('tp_order'); } catch (_) {} }   // every seat is reserved: this order is finished, so the first page stops offering it
   const seatedNote = new URLSearchParams(location.search).get('seated') && ready.length;
   if (new URLSearchParams(location.search).get('seated')) { try { history.replaceState(null, '', location.pathname + '?o=' + encodeURIComponent(token)); } catch (_) {} }
   const reserveCard = () => `<section class="card"><h2>${ready.length ? 'Reserve the remaining seats' : 'Reserve your seat to get your ticket'}</h2>
     <p>${locked.length === 1 ? 'Your ticket is' : 'Your tickets are'} locked until the seat${locked.length === 1 ? ' is' : 's are'} reserved. The button below fills in the names and ticket numbers for you. When you finish, you will come back to this page and the ticket${locked.length === 1 ? '' : 's'} will be ready to download.</p>
+    ${locked.length > SEATS_PER_VISIT ? `<p class="note" style="margin:10px 0"><b>Heads up:</b> you can reserve up to ${SEATS_PER_VISIT} seats at a time. After you confirm the first ${SEATS_PER_VISIT}, you will come back to this page, refresh it if needed, and tap <b>Reserve seats</b> again for the remaining ${locked.length - SEATS_PER_VISIT}.</p>` : ''}
     <ul class="refs">${locked.map(t => `<li>${esc(t.ref)} <span class="mut" style="font-weight:400;letter-spacing:0">${esc(t.holder)}</span><button class="btn alt sm" data-cp="${esc(t.ref)}" type="button">Copy</button></li>`).join('')}</ul>
     <p style="margin-top:18px"><a class="btn rsv" href="${seatHref}"><span>Reserve seats</span><svg class="rsv-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V6.5A2.5 2.5 0 0 1 9.5 4h5A2.5 2.5 0 0 1 17 6.5V11"/><path d="M3.5 12.5a2 2 0 0 1 3.4-1.4l.1.1V16h10v-4.8l.1-.1a2 2 0 1 1 3 2.6V18a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 18z"/><path d="M7 19.5V21M17 19.5V21"/></svg></a></p></section>`;
   const ackKey = 'tp_vrf_' + String(token || '').slice(0, 16);
