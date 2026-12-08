@@ -27,7 +27,7 @@ input[readonly]{background:rgba(255,255,255,.05)!important;color:#cfe3d8;cursor:
 
 /* ---- reservation form: inline messages, sticky legend, map zoom, phone bar ---- */
 .fe{margin:6px 0 0;font-size:.85rem;color:#ff9aa9;flex:1 1 100%}
-.fe.good{color:var(--acc)}
+.fe.good{color:var(--acc)} #e-ticket{grid-column:1/-1}
 input[aria-invalid="true"]{border-color:#ff6b81;box-shadow:0 0 0 3px rgba(255,107,129,.18)}
 #err,#e-seats{scroll-margin-top:72px;scroll-margin-bottom:24px}
 .stick{position:sticky;top:0;z-index:6;background:rgba(5,14,9,.94);backdrop-filter:blur(6px);margin:0 -20px;padding:6px 20px;border-bottom:1px solid rgba(57,255,122,.12)}
@@ -76,7 +76,8 @@ input[aria-invalid="true"]{border-color:#ff6b81;box-shadow:0 0 0 3px rgba(255,10
   <p class="note" id="nmnote" style="font-style:normal" hidden><strong>These are the names printed on your tickets.</strong> They come from your order and cannot be changed on this page. To change a name, open your order page. <a id="nmlink" href="#" style="color:var(--acc);font-weight:700;text-decoration:underline">Open my order page</a></p>
   <div id="sec1" class="fields">
     <div class="fld"><label for="name">Name on ticket 1</label><input id="name" required maxlength="80" autocomplete="name" aria-describedby="e-name"><p class="fe" id="e-name" hidden></p></div>
-    <div class="fld"><label for="ticket">Ticket number</label><input id="ticket" required maxlength="30" autocapitalize="characters" aria-describedby="e-ticket"><p class="fe" id="e-ticket" hidden></p></div>
+    <div class="fld"><label for="ticket">Ticket number</label><input id="ticket" required maxlength="30" autocapitalize="characters" aria-describedby="e-ticket"></div>
+     <p class="fe" id="e-ticket" hidden></p>
   </div>
   <label class="glab" id="glab" hidden>Other tickets on your order</label><div id="guests"></div>
   <button type="button" class="btn alt" id="addg" hidden>Add a guest</button>
