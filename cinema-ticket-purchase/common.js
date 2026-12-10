@@ -15,7 +15,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const peso = n => '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Display only. The database calculates the real price.
-const unitPrice = q => q < 1 ? 0 : q === 1 ? 480 : q === 2 ? 450 : 430;     // 1 ticket 480, 2 tickets 450 each, 3 or more 430 each
+const TICKET_PRICE = 400;                                   // PROMO: one flat price per ticket, any quantity (must match unit_price() in the database)
+const unitPrice = q => q < 1 ? 0 : TICKET_PRICE;            // before the promo: 1 ticket 480, 2 tickets 450 each, 3 or more 430 each
 const priceFor = q => unitPrice(q) * q;
 
 const STEPS = ['Details', 'Pay', 'Upload proof', 'Get tickets', 'Reserve seats'];

@@ -999,7 +999,7 @@ $('export').onclick = async () => {
   const seatsOf = o => (o.order_tickets || []).map(t => seatOf[t.ref]).filter(Boolean).join(', ');
   const oRows = orders.map(o => ({
     'Order code': o.code, Status: LABEL[o.status] || o.status, Name: o.full_name, Email: o.email, Phone: o.phone,
-    Quantity: o.qty, 'Price each (PHP)': unitPrice(o.qty), 'Total (PHP)': o.total, 'Payment method': isBank(o) ? 'Bank transfer' : (o.gcash_ref ? 'GCash' : ''), 'Payment reference': isBank(o) ? '' : (o.gcash_ref || ''),
+    Quantity: o.qty, 'Price each (PHP)': o.qty ? Math.round(o.total / o.qty) : 0, 'Total (PHP)': o.total, 'Payment method': isBank(o) ? 'Bank transfer' : (o.gcash_ref ? 'GCash' : ''), 'Payment reference': isBank(o) ? '' : (o.gcash_ref || ''),
     Tickets: (o.order_tickets || []).map(t => t.ref).join(', '),
     'Ticket holders': (o.holders || []).join(', '),
     Seats: seatsOf(o),
