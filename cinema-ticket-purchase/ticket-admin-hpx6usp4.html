@@ -610,7 +610,7 @@ function drawCore() {
     if (o.status === 'revoked') a.push(`<button class="ib gold" data-tip="Restore order" aria-label="Restore order" data-act="restoreorder" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M9 12.2l2.2 2.2L15.5 10"/></svg></button>`);
     if (o.status === 'cancelled' && o.proof_path && !ots.length) a.push(`<button class="btn alt sm gold" data-act="reopen" data-id="${o.id}" type="button" title="Cancelled with a payment proof: reopen it as Pending so you can approve it again">Reopen as pending</button>`);
     a.push(`<button class="ib" data-tip="Copy link" aria-label="Copy link" data-act="link" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg></button>`);
-    if (o.status === 'approved' && o.qty < 10) a.push(`<button class="btn alt sm" data-act="addticket" data-id="${o.id}" type="button" title="Add one more ticket to this paid order. It keeps the group price and she only pays the difference.">+ Add ticket</button>`);
+    if (o.status === 'approved' && o.qty < 10) a.push(`<button class="btn alt sm" data-act="addticket" data-id="${o.id}" type="button" title="Add one more ticket to this paid order. The buyer pays only for the extra ticket.">+ Add ticket</button>`);
     if (o.status === 'approved') a.push(`<button class="ib bad" data-tip="Revoke" aria-label="Revoke" data-act="revoke" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`);
     if (o.status === 'cancelled' || o.status === 'rejected' || o.status === 'revoked' || o.status === 'awaiting_payment') a.push(`<button class="ib bad" data-tip="Delete data" aria-label="Delete data" data-act="delete" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg></button>`);
     const others = orders.filter(x => x.id !== o.id && x.status !== 'cancelled' && ((x.email && o.email && x.email.toLowerCase() === o.email.toLowerCase()) || (digits(x.phone).length > 6 && digits(x.phone).slice(-9) === digits(o.phone).slice(-9)))).length;
@@ -623,7 +623,7 @@ function drawCore() {
       <td data-l="Buyer"><div class="cv"><span class="bname">${esc(o.full_name)}<a href="#" data-editbuyer="${o.id}" title="Fix the buyer name" style="font-weight:400;font-size:.8rem;margin-left:8px">edit</a></span><span class="mut">${esc(o.email)}</span><span class="mut">${esc(o.phone)}</span>${others ? `<a href="#" class="rep" data-find="${esc(o.email)}">${others} other order${others > 1 ? 's' : ''} from this buyer</a>` : ''}</div></td>
       <td data-l="Qty"><div class="cv">${o.qty}</div></td><td data-l="Total"><div class="cv">${peso(o.total)}</div></td>
       <td data-l="Status"><div class="cv"><span class="badge ${eff(o)}">${bIcon(eff(o))}${LABEL[eff(o)] || o.status}</span>${wait}${o.reject_reason ? `<span class="mut">${esc(o.reject_reason)}</span>` : ''}${o.status === 'revoked' && o.revoke_reason ? `<span class="mut">Reason: ${esc(o.revoke_reason)}</span>` : ''}</div></td>
-      <td data-l="Payment ref"><div class="cv">${isBank(o) ? '<span class="bnk" title="Paid by bank transfer. Check the payment in your bank app, then compare it with the receipt.">Bank transfer</span>' : esc(o.gcash_ref || '')}${dupRef.length ? `<a href="#" class="rep dup" style="color:#ff8a8a;font-weight:700" data-find="${esc(o.gcash_ref)}" title="The same GCash reference number was used on another order. One receipt may have been used twice.">⚠ Same reference used on ${dupRef.length} other order${dupRef.length > 1 ? 's' : ''} (${dupRef.map(x => esc(x.code)).join(', ')})</a>` : ''}</div></td><td data-l="Tickets"><div class="cv">${tk}</div></td><td data-l="Actions"><div class="cv">${L.length ? `<div class="lks"><div>${L.join('')}</div></div>` : ''}<div class="lks"><div>${L2.join('')}</div></div><div class="acts">${a.join('')}</div></div></td></tr>`;
+      <td data-l="Payment ref"><div class="cv">${isBank(o) ? '<span class="bnk" title="Paid by bank transfer. Check the payment in your bank app, then compare it with the receipt.">Bank transfer</span>' : esc(o.gcash_ref || '')}${o.gcash_ref && (o.status === 'pending' || o.status === 'approved') ? `<button type="button" class="btn alt sm" style="margin-top:6px;padding:4px 10px;font-size:.78rem" data-act="paychange" data-id="${o.id}" title="Wrong payment type or reference? Change it here. The old value is kept in the order history.">${isBank(o) ? 'Change to GCash' : 'Change to bank transfer'}</button>` : ''}${dupRef.length ? `<a href="#" class="rep dup" style="color:#ff8a8a;font-weight:700" data-find="${esc(o.gcash_ref)}" title="The same GCash reference number was used on another order. One receipt may have been used twice.">⚠ Same reference used on ${dupRef.length} other order${dupRef.length > 1 ? 's' : ''} (${dupRef.map(x => esc(x.code)).join(', ')})</a>` : ''}</div></td><td data-l="Tickets"><div class="cv">${tk}</div></td><td data-l="Actions"><div class="cv">${L.length ? `<div class="lks"><div>${L.join('')}</div></div>` : ''}<div class="lks"><div>${L2.join('')}</div></div><div class="acts">${a.join('')}</div></div></td></tr>`;
   }).join(''));
 }
 
@@ -712,6 +712,7 @@ async function act(kind, id, btn) {
   if (kind === 'notes') return openNotes(o);
   if (kind === 'msg') return copyText(buildMsg(o)).then(() => btn && flash(btn, 'Copied'));
   if (kind === 'addticket') return addTicket(o);
+  if (kind === 'paychange') return changePay(o);
   aerr('');
   let res;
   if (kind === 'approve') {
@@ -759,6 +760,24 @@ async function act(kind, id, btn) {
   await loadAll(true);
 }
 
+async function changePay(o) {
+  aerr('');
+  const toBank = !isBank(o), missing = m => /could not find|schema cache|does not exist/i.test(m || '') ? 'Run payment-method-upgrade.sql in Supabase first, then try again.' : m;
+  let ref = '';
+  if (toBank) {
+    if (!await ui.confirm(`Change ${o.code} (${o.full_name}) from GCash to BANK TRANSFER?\n\nThe GCash reference now saved (${o.gcash_ref}) will be replaced. The old value is kept in the order history.`, { title: 'Change payment type', ok: 'Continue' })) return;
+    const v = await ui.prompt(`Bank reference number from the buyer's receipt (optional).\nLeave it empty to record it as BANK-${o.code}.`, { title: 'Bank reference', placeholder: 'Optional', ok: 'Change to bank transfer', maxlength: 30 });
+    if (v === null) return; ref = v.trim();
+  } else {
+    const v = await ui.prompt('Type the 13-digit GCash reference number from the receipt.', { title: 'Change to GCash', placeholder: '13 digits', ok: 'Change to GCash', maxlength: 20 });
+    if (v === null) return; ref = v.replace(/\s/g, '');
+    if (!/^\d{13}$/.test(ref)) return ui.alert('A GCash reference number has exactly 13 digits. Nothing was changed.', { title: 'Not changed' });
+  }
+  const r = await sb.rpc('admin_set_payment_method', { p_id: o.id, p_method: toBank ? 'bank' : 'gcash', p_ref: ref || null });
+  if (r.error) return ui.alert(missing(r.error.message), { title: 'Not changed' });
+  chime(); await loadAll(true);
+  await ui.alert(`${o.code} is now recorded as ${toBank ? 'a bank transfer' : 'a GCash payment'} (${r.data}).`, { title: 'Payment type changed' });
+}
 let addCtx = null;
 async function addTicket(o) {
   aerr('');
@@ -829,7 +848,7 @@ const logText = r => {
   if (r.action === 'renamed') return 'Name fixed. ' + String(r.detail).replace(' -> ', ' → ');
   if (r.action === 'deleted') return 'Record deleted (' + r.detail + ')';
   if (r.action === 'revoke') return 'Order revoked. Reason: ' + r.detail;
-  if (r.action === 'restore' || r.action === 'reopen' || r.action === 'add_ticket') return r.detail;
+  if (r.action === 'restore' || r.action === 'reopen' || r.action === 'add_ticket' || r.action === 'payment_method') return r.detail;
   if (r.action === 'seat_cancel' || r.action === 'reactivate' || r.action === 'restore_link' || r.action === 'log_cleared') return r.detail;
   if (r.action === 'buyer_renamed') return 'Buyer name fixed. ' + String(r.detail).replace(' -> ', ' → ');
   return r.action + ': ' + (r.detail || '');

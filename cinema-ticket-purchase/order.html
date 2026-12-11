@@ -102,7 +102,20 @@ dialog.zm .zm-st img{display:block;margin:0;border-radius:0;max-width:100%;max-h
 .holdbox.end{border-color:#ff5b6e;background:rgba(255,59,92,.12)}.holdbox.end .hb-t{color:#ff8b9c;text-shadow:none}.holdbox.end .hb-l{color:#ff8b9c}
 @keyframes hbpulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.holdbox.low .hb-t{animation:none}}
-.mgr{color:#ffd83a;font-weight:700}.nmlist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.nmlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px}.nmr{display:flex;flex-direction:column;gap:2px;min-width:0}.nmr b{letter-spacing:.06em}.nmn{color:var(--mut,#9db3a8);word-break:break-word}</style></head>
+.mgr{color:#ffd83a;font-weight:700}.nmlist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.nmlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px}.nmr{display:flex;flex-direction:column;gap:2px;min-width:0}.nmr b{letter-spacing:.06em}.nmn{color:var(--mut,#9db3a8);word-break:break-word}</style><style>
+.pml{font-size:1.05rem;font-weight:800;margin:8px 0 10px}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+.pm button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:98px;padding:14px 8px;border-radius:16px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#c9d6cf;font-size:1.08rem;font-weight:800;letter-spacing:.01em;transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
+.pm button .pmi{width:34px;height:34px}
+.pm button .pmc{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.pm button .pmc::before{content:"Tap to choose"}
+#pmg[aria-pressed=true]{border-color:#2d8cff;background:rgba(45,140,255,.18);color:#8fc4ff;box-shadow:0 0 0 3px rgba(45,140,255,.22),0 0 22px rgba(45,140,255,.35);transform:translateY(-1px)}
+#pmb[aria-pressed=true]{border-color:#ffc83d;background:rgba(255,200,61,.15);color:#ffd96b;box-shadow:0 0 0 3px rgba(255,200,61,.2),0 0 22px rgba(255,200,61,.3);transform:translateY(-1px)}
+.pm button[aria-pressed=true] .pmc{opacity:1}
+.pm button[aria-pressed=true] .pmc::before{content:"\2713  Selected"}
+@media(max-width:380px){.pm button{min-height:88px;font-size:1rem}.pm button .pmi{width:30px;height:30px}}
+</style>
+</head>
 <body><div class="wrap">
 
 <header class="top">
@@ -325,8 +338,8 @@ function viewPay() {
 
   <form class="card" id="pf" novalidate>
     <h2>Upload your payment proof</h2>
-    <p class="pml" id="pml">How did you pay?</p>
-    <div class="pm" role="group" aria-labelledby="pml"><button type="button" id="pmg" aria-pressed="true">GCash</button><button type="button" id="pmb" aria-pressed="false">Bank transfer</button></div>
+    <p class="pml" id="pml">How did you pay? Tap the one you used.</p>
+    <div class="pm" role="group" aria-labelledby="pml"><button type="button" id="pmg" aria-pressed="true"><svg class="pmi" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="currentColor" opacity=".22"/><path d="M21.5 11.2a7 7 0 1 0 .9 7.3h-6v-3h9.3c.1 1.5-.1 2.9-.7 4.2a10 10 0 1 1-1.2-8.9z" fill="currentColor"/></svg><span class="pmt">GCash</span><span class="pmc"></span></button><button type="button" id="pmb" aria-pressed="false"><svg class="pmi" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 3.5 10v2.5h25V10zM6 15v8m6-8v8m8-8v8m6-8v8M3.5 25.5h25V29h-25z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="pmt">Bank transfer</span><span class="pmc"></span></button></div>
     <p class="bknote" id="bknote" hidden>Just upload a screenshot or photo of your bank receipt. You don't need to type a reference number. We check the payment on our side.</p>
     <label for="file">Screenshot of the payment receipt</label>
     <input id="file" type="file" accept="image/*">
