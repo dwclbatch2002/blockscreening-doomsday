@@ -57,7 +57,7 @@ body::before{background:linear-gradient(rgba(3,8,5,.3),rgba(3,8,5,.82)),url(doom
 .tabs2{display:flex;gap:8px;margin:12px 0}.tabs2 button{flex:1}.tabs2 .on{background:var(--acc);color:#03160b}
 .cnt div.tap{cursor:pointer}
 #ov{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
-#ov.ok{background:#0a8f3a}#ov.ok .big{color:#ffd83a;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 24px rgba(0,0,0,.3)}#ov.bad{background:#b3162d}#ov.dup{background:#b36a00}
+#ov.ok{background:#0a8f3a}#ov.ok .big{color:#ffd83a;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 24px rgba(0,0,0,.3)}#ov.bad{background:#b3162d}#ov.dup{background:#b36a00}#ov.warn{background:#7a5a00}#ov.warn .big{color:#ffd83a;font-size:2.5rem}
 #ov .big{font-size:3.2rem;font-weight:700;line-height:1.1;color:#fff}
 #ov .nm{font-size:2rem;font-weight:700;color:#fff;word-break:break-word}
 #ov .sm{font-size:1.1rem;color:rgba(255,255,255,.9)}
@@ -186,11 +186,18 @@ function details(r) {
     + `<div class="sm" style="margin-top:6px;font-size:1.25rem"><b>${inN} of ${grp.length}</b> ticket${grp.length === 1 ? '' : 's'} from this order checked in</div>`
     + `<div class="sm" style="margin-top:14px;font-size:.9rem;opacity:.85">Avengers: Doomsday (2026) · Dec 19, 1:00 PM<br>A. Bichara Silverscreens, Cinema 4</div>`;
 }
-function checkIn(code) {
+function warnUnverified(r) {          // pre-approved order whose payment has not been confirmed yet: stop and let the person decide
+  beep(false);
+  const o = $('ov'); clearTimeout(ovTimer); o.className = 'warn'; o.hidden = false;
+  o.innerHTML = `<div class="big">PAYMENT NOT YET VERIFIED</div><div class="nm">${esc(r.holder)}</div><div class="sm">Ticket <b>${esc(r.ref)}</b> · Order <b>${esc(r.code)}</b>${r.seat ? ` · Seat <b>${esc(r.seat)}</b>` : ''}<br>Check this order in Ticket sales before letting them in. Their payment may still be confirmed, or revoked.</div><div class="btns"><button class="btn alt" id="wcancel" type="button">Do not check in</button><button class="btn" id="wgo" type="button">Check in anyway</button></div>`;
+  $('wcancel').onclick = closeOv; $('wgo').onclick = () => checkIn(r.ref, true);
+}
+function checkIn(code, force) {
   const ref = String(code || '').trim().toUpperCase(), r = byRef[ref];
   if (!r) { beep(false); return overlay('bad', 'NOT VALID', '', `Ticket <b>${esc(ref)}</b> is not on the list.<br>It may be unpaid, revoked, or approved after the last list update.`); }
   const t = usedAt(r);
   if (t) { beep(false); return overlay('dup', 'ALREADY USED', r.holder, `Ticket <b>${esc(r.ref)}</b> was checked in at ${when(t)}` + details(r)); }
+  if (r.unverified && !force) return warnUnverified(r);
   pend[ref] = new Date().toISOString(); save(K.pend, pend); counts(); renderRes(); beep(true);
   overlay('ok', 'VALID', r.holder, `Ticket <b>${esc(r.ref)}</b>` + details(r), ref);
   setTimeout(sync, 400);

@@ -150,6 +150,17 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
 @media(prefers-reduced-motion:reduce){.tabs .tbi{transition:none}#rows.tabchg tr,#rows tr.rowin,#rows tr.rowin td,#rows tr .badge.pending::after,.skl i,.spl,.spa,.sdot{animation:none!important}.ring .rs,.ring .rp{transition:none}.spl{stroke-dashoffset:0}.spa,.sdot{opacity:1}}
 </style>
 <style>button.lnk-pay{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:6px;padding:0;background:none;border:0;box-shadow:none;color:#ffd83a;font:inherit;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;text-decoration:none;border-bottom:1px dotted rgba(255,216,58,.6);cursor:pointer;opacity:.9}button.lnk-pay svg{flex:none;opacity:.8}button.lnk-pay:hover,button.lnk-pay:focus-visible{opacity:1;color:#ffe36b;border-bottom-style:solid}@media(max-width:760px){button.lnk-pay{margin-left:auto}}</style>
+<style>/* auto-approval: switch, To verify tab, Pre-approved badge */
+.apv{display:inline-flex;align-items:center;gap:8px}.apv[hidden]{display:none}
+.apv .tg{flex:none;width:34px;height:18px;border-radius:10px;background:#3b4a42;position:relative;transition:background .2s}
+.apv .tg i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#cfe0d6;transition:left .2s,background .2s}
+.apv.on .tg{background:#39ff7a}.apv.on .tg i{left:18px;background:#04210f}
+.apv:disabled{opacity:.6;cursor:default}
+.badge.preapp{background:rgba(255,216,58,.18);color:#ffd83a;border-color:#ffd83a}
+.tabs .tb.tv:not(.on){color:#ffd83a}.ubadge.tvb{background:#ffd83a;color:#2a1f00}
+.tvhint{color:#ffd83a}
+@media(prefers-reduced-motion:reduce){.apv .tg,.apv .tg i{transition:none}}
+</style>
 </head>
 <body class="lo"><div class="wrap wide">
 
@@ -157,6 +168,7 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
   <div class="ph"><div><h1>Ticket Sales</h1><p class="sub">Avengers: Doomsday (2026), Admin-access Only</p></div>
     <nav class="switch" id="sw" hidden><a class="btn alt sm sw" href="https://dwclbatch2002.github.io/blockscreening-doomsday/cinema-seatreservation-page/seat-admin-5ykjuvdb.html">Seat reservations →</a></nav></div>
   <div class="acts" id="topbtns" hidden><div class="al">
+    <button class="btn alt sm apv" id="autoBtn" type="button" role="switch" aria-checked="false" hidden title="When ON, a buyer who submits a payment proof is pre-approved at once and can reserve seats. You verify the payment later in the To verify tab."><span class="tg" aria-hidden="true"><i></i></span><span id="autoTxt">Auto-approval</span></button>
     <button class="btn alt sm" id="bell" type="button" title="Sound and pop-up alerts for new payment proofs">🔔 Alerts: off</button>
     <button class="btn alt sm" id="refresh" type="button">Refresh</button>
     <button class="btn alt sm" id="actbtn" type="button">Activity</button>
@@ -267,6 +279,8 @@ function fatal(e) { const f = document.getElementById('fatal'); if (f) { f.textC
 window.addEventListener('error', ev => fatal(ev.error || ev.message));
 let orders = [], used = {}, tab = 'all', timer = null, pickTab = true;      // opens on All; jumps to Pending only if a new, unread pending order is waiting
 /* ---- read / unread marks (kept in this browser) ---- */
+const unv = o => o.status === 'approved' && !!o.pre_approved && !o.verified_at;      // pre-approved automatically, payment not confirmed by you yet
+const inTab = (o, k) => k === 'all' || (k === 'toverify' ? unv(o) : eff(o) === k);
 const eff = o => (o.status === 'awaiting_payment' && !o.proof_path && new Date(o.hold_until) <= Date.now()) ? 'expired' : o.status;      // an unpaid order whose 60 minutes are over
 const WATCH = ['pending', 'approved', 'rejected', 'cancelled'];     // statuses that get a dot for things you have not looked at yet
 const DOT = { pending: 'red', rejected: 'red', cancelled: 'red', approved: 'ok' };   // red = needs a look, green = newly approved
@@ -282,7 +296,7 @@ function syncRead() {
 function markRead(list, on) { list.forEach(o => { if (on) readMap[okey(o)] = 1; else delete readMap[okey(o)]; }); saveRead(); }
 const STEP = 25; let SHOW = STEP;      // long lists show 25 at a time
 const isBank = o => /^BANK-/i.test((o && o.gcash_ref) || '');
-const TABS = [['all', 'All'], ['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['revoked', 'Revoked'], ['cancelled', 'Cancelled']];
+const TABS = [['all', 'All'], ['pending', 'Pending'], ['toverify', 'To verify'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['revoked', 'Revoked'], ['cancelled', 'Cancelled']];
 const BI_P = { pending: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', awaiting_payment: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', approved: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', rejected: '<path d="M6 6l12 12M18 6L6 18"/>', cancelled: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', expired: '<path d="M7 3h10M7 21h10"/><path d="M8 3c0 5 4 5.5 4 9s-4 4-4 9"/><path d="M16 3c0 5-4 5.5-4 9s4 4 4 9"/>', revoked: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>' };
 const bIcon = k => BI_P[k] ? `<svg class="bi" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BI_P[k]}</svg>` : '';
 const SI_P = ['<path d="M7 11V6.5A2.5 2.5 0 0 1 9.5 4h5A2.5 2.5 0 0 1 17 6.5V11"/><path d="M5 20v-3.5A2.5 2.5 0 0 1 7.5 14h9a2.5 2.5 0 0 1 2.5 2.5V20"/><path d="M4 11.5h16"/>', '<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4z"/><path d="M9.5 12l1.8 1.8L14.8 10"/>', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', '<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4z"/>', '<circle cx="12" cy="12" r="9"/><path d="M9 8h4.2a2.3 2.3 0 0 1 0 4.6H9M9 8v8M8 10.3h5.6"/>', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M15.5 11l2 2 3.5-4"/>'];
@@ -328,9 +342,32 @@ async function start() {
   pickTab = true;                                                  // each sign-in picks the starting tab again
   document.body.classList.remove('lo'); $('login').hidden = true; $('app').hidden = false; $('topbtns').hidden = false; $('sw').hidden = false;
   sb.rpc('purge_expired_orders').then(() => {}, () => {});          // quietly remove expired, unpaid orders (does nothing until auto-expire-upgrade.sql is run)
+  loadAuto();
   await loadAll();
   clearInterval(timer); timer = setInterval(() => { sb.rpc('purge_expired_orders').then(() => {}, () => {}); loadAll(); }, 15000);   // expired, unpaid orders are cleared automatically
 }
+
+let autoOn = null;
+function paintAuto(msg) {
+  const b = $('autoBtn'); if (!b) return; b.hidden = false;
+  b.classList.toggle('on', autoOn === true); b.setAttribute('aria-checked', autoOn === true ? 'true' : 'false'); b.disabled = autoOn === null;
+  $('autoTxt').textContent = msg || (autoOn === null ? 'Auto-approval: run the SQL first' : autoOn ? 'Auto-approval: ON' : 'Auto-approval: OFF');
+}
+async function loadAuto() {
+  const r = await sb.rpc('admin_get_auto_approve'); autoOn = r.error ? null : !!r.data; paintAuto();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#autoBtn'); if (!b || b.disabled) return;
+  const turnOn = autoOn !== true;
+  if (!await ui.confirm(turnOn
+      ? 'Turn auto-approval ON?\n\nFrom now on, a buyer who submits a payment proof is pre-approved at once: the tickets are issued and they can reserve seats right away. Their order waits in the To verify tab until you check the payment and tap Verify.\n\nOrders that fail a check (or buyers with more than 10 unverified tickets) still go to Pending.'
+      : 'Turn auto-approval OFF?\n\nNew payment proofs will go to Pending again and wait for you to approve them. Orders that are already pre-approved stay as they are.',
+      { title: turnOn ? 'Turn auto-approval ON' : 'Turn auto-approval OFF', ok: turnOn ? 'Turn ON' : 'Turn OFF' })) return;
+  b.disabled = true;
+  const r = await sb.rpc('admin_set_auto_approve', { p_on: turnOn });
+  if (r.error) { b.disabled = false; return fail(r.error.message, 'Could not change the switch'); }
+  autoOn = turnOn; paintAuto(); toast(turnOn ? 'Auto-approval is ON' : 'Auto-approval is OFF');
+});
 
 function showLogin(msg) {
   clearInterval(timer);
@@ -579,19 +616,20 @@ function drawCore() {
   setHtml($('prog'), `<div class="bar"><i class="sold" style="width:${pc(c.sold)}%"></i><i class="pend" style="width:${pc(c.pend)}%"></i><i class="hold" style="width:${pc(c.hold)}%"></i></div>
     <div class="leg"><span><i class="sold"></i>${c.sold} sold</span><span><i class="pend"></i>${c.pend} pending</span><span><i class="hold"></i>${c.hold} held</span><span><i class="left"></i>${c.left} left</span><b>${Math.round((c.sold + c.pend) / CAP * 100)}% of ${CAP} taken</b></div>`);
   setHtml($('tabs'), TABS.map(([k, l]) => {
-    const n = k === 'all' ? orders.length : orders.filter(o => eff(o) === k).length;
-    const u = k === 'all' ? orders.filter(isUnread).length : WATCH.includes(k) ? orders.filter(o => eff(o) === k && isUnread(o)).length : 0;
-    return `<button class="tb ${tab === k ? 'on' : ''}" data-tab="${k}" type="button">${l}<i class="ubadge" ${u ? `title="${u} not seen yet"` : 'aria-hidden="true" style="visibility:hidden;opacity:0"'}>${u || 0}</i></button>`;
+    const n = k === 'all' ? orders.length : orders.filter(o => inTab(o, k)).length;
+    const u = k === 'all' ? orders.filter(isUnread).length : k === 'toverify' ? n : WATCH.includes(k) ? orders.filter(o => eff(o) === k && isUnread(o)).length : 0;
+    return `<button class="tb ${tab === k ? 'on' : ''}${k === 'toverify' && n ? ' tv' : ''}" data-tab="${k}" type="button">${l}<i class="ubadge${k === 'toverify' ? ' tvb' : ''}" ${u ? `title="${u} ${k === 'toverify' ? 'waiting for you to verify' : 'not seen yet'}"` : 'aria-hidden="true" style="visibility:hidden;opacity:0"'}>${u || 0}</i></button>`;
   }).join('') );
   { const on = $('tabs').querySelector('.tb.on'); if (on && $('tabs').scrollWidth > $('tabs').clientWidth && $('tabs')._on !== tab) { $('tabs')._on = tab; on.scrollIntoView({ inline: 'center', block: 'nearest' }); } }
   setHtml($('readslot'), (tab === 'all' ? orders.some(isUnread) : WATCH.includes(tab) && orders.some(o => eff(o) === tab && isUnread(o))) ? '<button class="ib r rb" data-tip="Mark all as read" aria-label="Mark all as read" data-readall type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12.5l4.5 4.5L15 7.5"/><path d="M9.5 15.5l1.5 1.5L21 6.5"/></svg></button>' : '');
   const q = $('q').value.trim().toLowerCase();
-  const list = orders.filter(o => (tab === 'all' || eff(o) === tab) && (!q ||
+  const list = orders.filter(o => inTab(o, tab) && (!q ||
     [o.code, o.full_name, o.email, o.phone, o.gcash_ref, o.admin_note, ...(o.order_tickets || []).flatMap(t => [t.ref, t.holder]), ...(o.holders || [])].some(v => String(v || '').toLowerCase().includes(q))));
   if (tab === 'pending') list.sort((x, y) => new Date(y.submitted_at || y.created_at) - new Date(x.submitted_at || x.created_at));   // newest first, like every other list
+  if (tab === 'toverify') list.sort((x, y) => new Date(x.submitted_at || x.created_at) - new Date(y.submitted_at || y.created_at));      // oldest first: check the longest-waiting payment first
   $('empty').hidden = list.length > 0;
-  { const ct = orders.filter(o => tab === 'all' || eff(o) === tab), cu = ct.filter(isUnread).length;
-    setHtml($('rcount'), `<b>${list.length}</b>${q ? ` of <b>${ct.length}</b>` : ''} order${(q ? ct.length : list.length) === 1 ? '' : 's'}${q ? ` matching “${esc(q)}”` : ''}${WATCH.includes(tab) || tab === 'all' ? `<i class="rsep"></i><span>Unread: <b>${cu}</b></span>` : ''}`); }
+  { const ct = orders.filter(o => inTab(o, tab)), cu = ct.filter(isUnread).length;
+    setHtml($('rcount'), `<b>${list.length}</b>${q ? ` of <b>${ct.length}</b>` : ''} order${(q ? ct.length : list.length) === 1 ? '' : 's'}${q ? ` matching “${esc(q)}”` : ''}${WATCH.includes(tab) || tab === 'all' ? `<i class="rsep"></i><span>Unread: <b>${cu}</b></span>` : ''}${tab === 'toverify' ? `<i class="rsep"></i><span class="tvhint">Oldest first. Match each payment to your GCash / bank statement, then tap <b>Verify</b>. Problem? Tap <b>Revoke</b>.</span>` : ''}`); }
   const now = Date.now(), digits = v => String(v || '').replace(/\D/g, '');
   const pg = $('rmore');
   if (list.length <= SHOW) setHtml(pg, list.length > STEP ? `<span class="mut">Showing all ${list.length}</span>` : '');
@@ -608,6 +646,7 @@ function drawCore() {
     L2.push(`<a href="#" data-act="notes" data-id="${o.id}" title="Internal note and history">${o.admin_note ? 'Notes •' : 'Notes'}</a>`);
     if (o.status !== 'cancelled') L2.push(`<a href="#" data-act="msg" data-id="${o.id}" title="Copy a ready-to-send message for this buyer">Copy Message</a>`);
     if (o.status === 'pending') a.push(`<button class="btn sm" data-act="approve" data-id="${o.id}" type="button">Approve</button>`, `<button class="btn alt sm" data-act="reject" data-id="${o.id}" type="button">Reject</button>`);
+    if (unv(o)) a.push(`<button class="btn sm" data-act="verify" data-id="${o.id}" type="button" title="Tap after you matched this payment in GCash / your bank">Verify</button>`);
     if (o.status === 'revoked') a.push(`<button class="ib gold" data-tip="Restore order" aria-label="Restore order" data-act="restoreorder" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M9 12.2l2.2 2.2L15.5 10"/></svg></button>`);
     if (o.status === 'cancelled' && o.proof_path && !ots.length) a.push(`<button class="btn alt sm gold" data-act="reopen" data-id="${o.id}" type="button" title="Cancelled with a payment proof: reopen it as Pending so you can approve it again">Reopen as pending</button>`);
     a.push(`<button class="ib" data-tip="Copy link" aria-label="Copy link" data-act="link" data-id="${o.id}" type="button"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg></button>`);
@@ -623,14 +662,14 @@ function drawCore() {
     return `<tr data-oid="${esc(o.id)}"><td data-l="Order"><div class="cv"><b>${un}${esc(o.code)}</b><span class="mut">${esc(fmt(o.created_at))}</span>${o.admin_note ? `<span class="notetag" title="${esc(o.admin_note)}">📝 ${esc(o.admin_note.length > 70 ? o.admin_note.slice(0, 70) + '…' : o.admin_note)}</span>` : ''}</div></td>
       <td data-l="Buyer"><div class="cv"><span class="bname">${esc(o.full_name)}<a href="#" data-editbuyer="${o.id}" title="Fix the buyer name" style="font-weight:400;font-size:.8rem;margin-left:8px">edit</a></span><span class="mut">${esc(o.email)}</span><span class="mut">${esc(o.phone)}</span>${others ? `<a href="#" class="rep" data-find="${esc(o.email)}">${others} other order${others > 1 ? 's' : ''} from this buyer</a>` : ''}</div></td>
       <td data-l="Qty"><div class="cv">${o.qty}</div></td><td data-l="Total"><div class="cv">${peso(o.total)}</div></td>
-      <td data-l="Status"><div class="cv"><span class="badge ${eff(o)}">${bIcon(eff(o))}${LABEL[eff(o)] || o.status}</span>${wait}${o.reject_reason ? `<span class="mut">${esc(o.reject_reason)}</span>` : ''}${o.status === 'revoked' && o.revoke_reason ? `<span class="mut">Reason: ${esc(o.revoke_reason)}</span>` : ''}</div></td>
+      <td data-l="Status"><div class="cv">${unv(o) ? `<span class="badge preapp">${bIcon('approved')}Pre-approved</span><span class="mut">Payment not checked yet</span>` : `<span class="badge ${eff(o)}">${bIcon(eff(o))}${LABEL[eff(o)] || o.status}</span>`}${wait}${o.reject_reason ? `<span class="mut">${esc(o.reject_reason)}</span>` : ''}${o.status === 'revoked' && o.revoke_reason ? `<span class="mut">Reason: ${esc(o.revoke_reason)}</span>` : ''}</div></td>
       <td data-l="Payment ref"><div class="cv">${isBank(o) ? '<span class="bnk" title="Paid by bank transfer. Check the payment in your bank app, then compare it with the receipt.">Bank transfer</span>' : esc(o.gcash_ref || '')}${o.gcash_ref && (o.status === 'pending' || o.status === 'approved') ? `<button type="button" class="lnk-pay" data-act="paychange" data-id="${o.id}" title="${isBank(o) ? 'Paid by GCash instead? Switch it here.' : 'Paid by bank transfer instead? Switch it here.'} The old value is kept in the order history."><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg>Change type</button>` : ''}${dupRef.length ? `<a href="#" class="rep dup" style="color:#ff8a8a;font-weight:700" data-find="${esc(o.gcash_ref)}" title="The same GCash reference number was used on another order. One receipt may have been used twice.">⚠ Same reference used on ${dupRef.length} other order${dupRef.length > 1 ? 's' : ''} (${dupRef.map(x => esc(x.code)).join(', ')})</a>` : ''}</div></td><td data-l="Tickets"><div class="cv">${tk}</div></td><td data-l="Actions"><div class="cv">${L.length ? `<div class="lks"><div>${L.join('')}</div></div>` : ''}<div class="lks"><div>${L2.join('')}</div></div><div class="acts">${a.join('')}</div></div></td></tr>`;
   }).join(''));
 }
 
 $('readslot').onclick = e => {
   if (!e.target.closest('[data-readall]')) return;
-  const L = orders.filter(o => (tab === 'all' || eff(o) === tab) && isUnread(o)); markRead(orders.filter(o => tab === 'all' || eff(o) === tab), true); toast(L.length === 1 ? 'Marked 1 order as read' : `Marked ${L.length} orders as read`); return draw();
+  const L = orders.filter(o => inTab(o, tab) && isUnread(o)); markRead(orders.filter(o => inTab(o, tab)), true); toast(L.length === 1 ? 'Marked 1 order as read' : `Marked ${L.length} orders as read`); return draw();
 };
 $('tabs').onclick = async e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
@@ -714,6 +753,13 @@ async function act(kind, id, btn) {
   if (kind === 'msg') return copyText(buildMsg(o)).then(() => btn && flash(btn, 'Copied'));
   if (kind === 'addticket') return addTicket(o);
   if (kind === 'paychange') return changePay(o);
+  if (kind === 'verify') {
+    aerr(''); if (btn) btn.disabled = true;
+    const v = await sb.rpc('admin_verify_order', { p_id: id });
+    if (v.error) { if (btn) btn.disabled = false; return fail(/could not find|schema cache|does not exist/i.test(v.error.message) ? 'Run auto-approve-upgrade.sql in Supabase first, then try again.' : v.error.message, 'Could not verify'); }
+    o.verified_at = new Date().toISOString(); draw();           // show it straight away, then refresh from the database
+    toast('Verified ' + o.code); return loadAll(true);
+  }
   aerr('');
   let res;
   if (kind === 'approve') {
@@ -845,6 +891,9 @@ const logText = r => {
   if (r.action === 'status') return 'Status: ' + String(r.detail || '').replace(/(\w+) -> (\w+)/, (m, a, b) => st(a) + ' → ' + st(b));
   if (r.action === 'created') return 'Order created (' + r.detail + ')';
   if (r.action === 'note') return 'Note: ' + r.detail;
+  if (r.action === 'auto_approve') return 'Pre-approved automatically. Payment not verified yet.';
+  if (r.action === 'verify') return 'Payment verified.';
+  if (r.action === 'auto_switch') return r.detail;
   if (r.action === 'category') return 'Category change. ' + String(r.detail).replace(/ -> /g, ' → ');
   if (r.action === 'renamed') return 'Name fixed. ' + String(r.detail).replace(' -> ', ' → ');
   if (r.action === 'deleted') return 'Record deleted (' + r.detail + ')';
@@ -1023,6 +1072,7 @@ $('export').onclick = async () => {
     Tickets: (o.order_tickets || []).map(t => t.ref).join(', '),
     'Ticket holders': (o.holders || []).join(', '),
     Seats: seatsOf(o),
+    'Payment check': o.status === 'approved' ? (o.pre_approved ? (o.verified_at ? 'Verified ' + fmt(o.verified_at) : 'NOT verified yet') : 'Approved by admin') : '',
     'Revoke reason': o.revoke_reason || '',
     'Checked in': o.status === 'approved' ? (o.order_tickets || []).filter(t => t.checked_in_at).length + ' of ' + (o.order_tickets || []).length : '',
     Created: fmt(o.created_at), Submitted: fmt(o.submitted_at), Decided: fmt(o.decided_at), 'Reject reason': o.reject_reason || ''

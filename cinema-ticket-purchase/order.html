@@ -115,6 +115,26 @@ dialog.zm .zm-st img{display:block;margin:0;border-radius:0;max-width:100%;max-h
 .pm button[aria-pressed=true] .pmc::before{content:"\2713  Selected"}
 @media(max-width:380px){.pm button{min-height:88px;font-size:1rem}.pm button .pmi{width:30px;height:30px}}
 </style>
+<style>/* pre-approval popups and banners */
+html.ap-open{overflow:hidden}
+.apo{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.74);display:grid;place-items:center;padding:16px;overflow-y:auto;overscroll-behavior:contain}
+.apm{background:#07160f;border:1px solid var(--acc,#39ff7a);border-radius:16px;padding:26px 22px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 50px rgba(0,0,0,.6);margin:auto;animation:apin .28s cubic-bezier(.2,.9,.25,1) both}
+.apm h2{margin:14px 0 8px;font-size:1.35rem;line-height:1.25}
+.apm p{margin:0 0 10px;font-size:.94rem;line-height:1.5;color:#cfe0d6}
+.aps{width:54px;height:54px;border-radius:50%;border:4px solid rgba(57,255,122,.2);border-top-color:#39ff7a;margin:0 auto;animation:apsp 1s linear infinite}
+.apb{height:6px;border-radius:6px;background:rgba(57,255,122,.18);overflow:hidden;margin:16px 0 4px}.apb i{display:block;height:100%;width:0;background:#39ff7a;animation:apbar 5s linear forwards}
+.apk{width:60px;height:60px;border-radius:50%;background:#ffd83a;color:#2a1f00;display:grid;place-items:center;margin:0 auto}
+.apm h2.gold{color:#ffd83a}
+.apw{text-align:left;border-left:4px solid #ffd83a;background:rgba(255,216,58,.09);padding:10px 12px;border-radius:8px;font-size:.87rem;line-height:1.5;margin:14px 0 16px;color:#f3e7b3}
+.apm .btn{display:block;width:100%;box-sizing:border-box}
+.apm .aplink{display:inline-block;margin-top:12px;background:none;border:0;color:#8aa093;font:inherit;font-size:.86rem;text-decoration:underline;cursor:pointer;padding:6px 10px;text-transform:none;letter-spacing:0}
+.seated.pre{border-color:#ffd83a;background:linear-gradient(135deg,rgba(255,216,58,.26),rgba(255,216,58,.1));box-shadow:0 0 26px rgba(255,216,58,.22)}
+.seated.pre b{color:#ffd83a}.seated.pre .sck{background:#ffd83a;color:#2a1f00}
+.seated .sub{display:block;font-weight:400;font-size:.92rem;line-height:1.45;margin-top:4px;color:#e8f1ec}
+@keyframes apsp{to{transform:rotate(360deg)}}@keyframes apbar{to{width:100%}}@keyframes apin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.aps{animation-duration:2.5s}.apm{animation:none}}
+@media(max-height:560px){.apm{padding:18px 16px}.apm h2{margin:8px 0 6px}.aps,.apk{width:44px;height:44px}}
+</style>
 </head>
 <body><div class="wrap">
 
@@ -168,7 +188,7 @@ function expiredView() {                     // unpaid and the hold time is over
     <p style="margin:12px 0 0"><a class="btn alt" href="${MSG_URL}" target="_blank" rel="noopener">Message us on Messenger</a></p></div></div>`;
 }
 const seatSig = d => (d.tickets || []).map(t => t.ref + ':' + (t.seat || '') + (t.waived ? 'w' : '')).join(',');
-let justApproved = false, justRejected = false, justCancelled = false;
+let justApproved = false, justRejected = false, justCancelled = false, justVerified = false;
 /* sound when the page updates itself after the organizer decides (browsers allow it once the guest has tapped the page, which they have by uploading) */
 let ac = null;
 /* Two ways to make the sound, so one of them works even if the browser has put the other to sleep (phones do this when the page was in the background or after the file picker):
@@ -229,8 +249,9 @@ async function load(force) {
   if (error && error.message === 'Order not found.') { try { if (localStorage.getItem('tp_order') === token) localStorage.removeItem('tp_order'); } catch (_) {} }   // order was deleted: forget it so the first page stops offering it
   if (error && error.message === 'Order not found.') return (token && token.length >= 32) ? gone() : fail('We could not find this order. Make sure you opened the complete link.');
   if (error) return fail(error.message);
-  const changed = !O || O.status !== data.status || seatSig(O) !== seatSig(data);
+  const changed = !O || O.status !== data.status || seatSig(O) !== seatSig(data) || !!O.verified !== !!data.verified;
   if (O && O.status === 'pending' && data.status === 'approved') { justApproved = true; soundApproved(); flashTitle('✅ Payment approved!'); }   // the page just refreshed itself after approval
+  if (O && O.status === 'approved' && O.pre_approved && !O.verified && data.status === 'approved' && data.verified) { justVerified = true; soundApproved(); flashTitle('✅ Payment verified!'); }   // you confirmed the payment while this page was open
   if (O && O.status === 'pending' && data.status === 'rejected') { justRejected = true; soundRejected(); flashTitle('⚠️ Payment not accepted'); }
   if (O && O.status !== 'cancelled' && data.status === 'cancelled') { justCancelled = true; soundRejected(); flashTitle('⚠️ Order cancelled'); }
   if (data.status === 'approved') {      // seat reserved: either we just arrived back from the seat page, or it happened while this page was open
@@ -280,7 +301,7 @@ function render() {
   else if (s === 'awaiting_payment' || s === 'rejected') { viewPay(); if (s === 'rejected' && $('rjBn')) { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {} if (!firstDraw) setTimeout(() => $('rjBn') && $('rjBn').scrollIntoView({ block: 'start', behavior: 'smooth' }), 150); } }
   else if (s === 'pending') { viewPending(); pollTimer = setInterval(() => load(false), 15000); }
   else if (s === 'revoked') { pollTimer = setInterval(() => load(false), 20000); revokedView(); }
-  else if (s === 'approved') { pollTimer = setInterval(() => load(false), 20000); viewApproved(); const bn = $('seatedBn') || $('vrfBn'); if (bn) setTimeout(() => bn.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150); if ($('vrfBn')) { try { navigator.vibrate && navigator.vibrate([120, 70, 120]); } catch (_) {} } }
+  else if (s === 'approved') { pollTimer = setInterval(() => load(false), 20000); viewApproved(); const bn = $('seatedBn') || $('vrfBn') || $('preBn'); if (bn) setTimeout(() => bn.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150); if ($('vrfBn')) { try { navigator.vibrate && navigator.vibrate([120, 70, 120]); } catch (_) {} } }
   else {
     const cNew = justCancelled; justCancelled = false;
     view.innerHTML = `<div class="seated rjb${cNew ? ' new' : ''}" id="cnBn" role="alert"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span><b>This order was cancelled</b><span class="rjs">Please contact the organizer if you think this is a mistake.</span></span></div>` + summary();
@@ -648,6 +669,31 @@ async function compress(file) {              // shrink big phone screenshots bef
   return blob;
 }
 
+/* ---------- pre-approval popups ---------- */
+const AP_WAIT = 5000;                 // a pre-approved order sees "Checking…" for at least this long (ms)
+let apEl = null;
+const AP_CHK = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function apKey(e) { if (e.key === 'Escape' && apEl && apEl.dataset.esc === '1') apClose(); }
+function apClose() { if (apEl) { apEl.remove(); apEl = null; } document.documentElement.classList.remove('ap-open'); document.removeEventListener('keydown', apKey); }
+function apOpen(html, canEsc) {
+  apClose(); apEl = document.createElement('div'); apEl.className = 'apo'; apEl.setAttribute('role', 'dialog'); apEl.setAttribute('aria-modal', 'true'); apEl.setAttribute('aria-labelledby', 'apt');
+  apEl.dataset.esc = canEsc ? '1' : '0'; apEl.innerHTML = '<div class="apm">' + html + '</div>';
+  document.body.appendChild(apEl); document.documentElement.classList.add('ap-open'); document.addEventListener('keydown', apKey);
+  const f = apEl.querySelector('[data-apf]'); if (f) f.focus();
+}
+function apChecking() { apOpen('<div class="aps" aria-hidden="true"></div><h2 id="apt">Checking your payment proof\u2026</h2><p aria-live="polite">Please keep this page open. This only takes a few seconds.</p><div class="apb" aria-hidden="true"><i></i></div>', false); }
+function apPre() {
+  const n = O.qty, many = n !== 1;
+  soundApproved(); flashTitle('\u2705 Pre-approved!'); try { navigator.vibrate && navigator.vibrate(80); } catch (_) {}
+  apOpen(`<div class="apk">${AP_CHK}</div><h2 id="apt" class="gold">Pre-approved!</h2>
+    <p>${many ? 'Your ' + n + ' tickets are' : 'Your ticket is'} ready. You can reserve your seat${many ? 's' : ''} now.</p>
+    <div class="apw"><b>Please note:</b> we will still double-check your payment. If something does not match, your order may be rejected and your ticket${many ? 's' : ''} locked. You only need to message us if that happens.</div>
+    <a class="btn" id="apGo" data-apf href="#">Reserve my seat${many ? 's' : ''}</a>
+    <button type="button" class="aplink" id="apX">Not now, view my order</button>`, true);
+  $('apX').addEventListener('click', apClose);
+  $('apGo').addEventListener('click', e => { e.preventDefault(); const r = document.querySelector('a.rsv'); apClose(); if (r) location.href = r.href; });
+}
+
 async function submitProof(e) {
   e.preventDefault(); perr(''); clearFieldErrs();
   let ref = $('gref').value.replace(/\s/g, ''), f = $('file').files[0];
@@ -672,15 +718,21 @@ async function submitProof(e) {
       uploaded = { key, path };
     }
     if (bank) { const id = await fileId(f); if (id) ref = 'BANK-' + id; }
-    const { error } = await sb.rpc('submit_proof', { p_token: token, p_ref: ref, p_path: uploaded.path });
+    btn.textContent = 'Submitting…'; apChecking(); const t0 = Date.now();
+    const { error } = await sb.rpc('submit_proof', { p_token: token, p_ref: ref, p_path: uploaded.path, p_amount: paid });
+    if (error) apClose();
     if (error && error.message === 'Order not found.') return gone();      // cleared while the guest was on this page
     if (error && bank && /already submitted/i.test(error.message)) throw new Error('This receipt image was already used for another order. Please upload the receipt of your own payment.');
     if (error) throw new Error(error.message);
     uploaded = null;
     await load(true);
+    if (O && O.status === 'approved' && O.pre_approved && !O.verified) {      // pre-approved: keep the checking popup up for 5 seconds in total, then show the result
+      const wait = AP_WAIT - (Date.now() - t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      apPre();
+    } else apClose();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
-    perr(err.message || 'Something went wrong. Please try again.');
+    apClose(); perr(err.message || 'Something went wrong. Please try again.');
     btn.disabled = false; btn.textContent = 'Submit payment proof';
   }
 }
@@ -695,11 +747,10 @@ function viewPending() {
   const when = O.submitted_at ? new Date(O.submitted_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
   view.innerHTML = `${keepNote()}${summary()}${holdersCard()}
   <section class="card state"><h2>Payment sent</h2>
-    <p>We received your payment proof of <b>${peso(O.total)}</b>. Your tickets are <b>not issued yet</b>. They will appear on this page once your payment is verified and approved, so please wait for approval.</p>
-    <div class="note" style="margin-top:14px"><b>Please also message DWCL Batch 2002 on Messenger</b> to let us know your payment has been made. Include your order code <b>${esc(O.code)}</b>${codeCopy()} so we can find it quickly.
-      <p style="margin:12px 0 0"><a class="btn" id="msgBtn" href="https://m.me/dwclbatch2002" target="_blank" rel="noopener">Message DWCL Batch 2002</a></p>
+    <p>We received your payment proof of <b>${peso(O.total)}</b>. This order needs a quick check by our team before your tickets are issued. <b>You do not need to message us.</b> This page updates by itself as soon as your tickets are approved, so you can close it and come back later using your private link.</p>
+    <div class="note" style="margin-top:14px">Waiting longer than you expected? Message DWCL Batch 2002 on Messenger and include your order code <b>${esc(O.code)}</b>${codeCopy()}.
+      <p style="margin:12px 0 0"><a class="btn alt" id="msgBtn" href="https://m.me/dwclbatch2002" target="_blank" rel="noopener">Message DWCL Batch 2002</a></p>
       <p class="mut small" style="margin:8px 0 0">We copy your order code when you tap the button, so you can paste it into the chat. Messenger not opening? <a href="https://www.facebook.com/dwclbatch2002" target="_blank" rel="noopener" style="color:var(--acc,#39ff7a)">Open our Facebook page instead</a>.</p></div>
-    <p>This page updates by itself when your tickets are approved. You can close it and come back later using your private link.</p>
     ${when ? `<p class="mut small">Submitted ${esc(when)}.</p>` : ''}</section>`;
   const mb = $('msgBtn'); if (mb) mb.addEventListener('click', () => { try { copyText(O.code).catch(() => {}); } catch (_) {} });
 }
@@ -728,9 +779,11 @@ function viewApproved() {
   const ackKey = 'tp_vrf_' + String(token || '').slice(0, 16);
   let acked = false; try { acked = localStorage.getItem(ackKey) === '1'; } catch (_) {}
   const hasSeat = O.tickets.some(t => t.seat), swCancelled = !!O.seat_change_used && locked.length > 0 && !hasSeat, swFinal = !!O.seat_change_used && hasSeat;
-  const showVrf = !seatedNote && !swCancelled && (justApproved || (locked.length > 0 && !acked)), vrfNew = justApproved; justApproved = false;
+  const unv = !!O.pre_approved && !O.verified;                    // pre-approved, payment not yet confirmed by the organizers
+  const showVrf = !unv && !seatedNote && !swCancelled && (justApproved || justVerified || (locked.length > 0 && !acked)), vrfNew = justApproved || justVerified; justApproved = false; justVerified = false;
+  const preBanner = unv ? `<div class="seated pre" id="preBn" role="status"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1"><b>Pre-approved!</b><span class="sub">We will still double-check your payment. If something does not match, your order may be rejected and your ticket${O.qty === 1 ? '' : 's'} locked. You only need to message us if that happens.</span></span></div>` : '';
   const swBanner = swCancelled ? `<div class="seated swb" id="swBn" role="alert"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v7"/><path d="M12 17.5v.5"/></svg></span><span style="flex:1"><b>Your seat reservation was cancelled</b>Please choose your new seats now.<span class="sws">This was your one and only seat change. Once you reserve again, your seats are final and cannot be changed.</span></span></div>` : swFinal ? `<div class="note" style="border-left-color:#ffa31a;background:rgba(255,163,26,.1)" id="swFinal"><b>Your seats are final.</b> You already used your one seat change, so these seats can no longer be changed.</div>` : '';
-  view.innerHTML = `${showVrf ? `<div class="seated vrf${vrfNew ? ' new' : ''}" id="vrfBn" role="status"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1"><b>Payment verified!</b>${vrfNew ? 'Your order was just approved. This page has been updated.' : 'Your order has been approved.'}</span><button class="vrfx" type="button" data-vrfx aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}${seatedNote ? `<div class="seated" id="seatedBn" role="status"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Seats reserved.</b>Your ${ready.length === 1 ? 'ticket is' : 'tickets are'} ready below.</span></div>` : ''}
+  view.innerHTML = `${preBanner}${showVrf ? `<div class="seated vrf${vrfNew ? ' new' : ''}" id="vrfBn" role="status"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="flex:1"><b>Payment verified!</b>${O.pre_approved ? (vrfNew ? 'We checked your payment and it is confirmed. You are all set.' : 'Your payment has been confirmed.') : (vrfNew ? 'Your order was just approved. This page has been updated.' : 'Your order has been approved.')}</span><button class="vrfx" type="button" data-vrfx aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}${seatedNote ? `<div class="seated" id="seatedBn" role="status"><span class="sck" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Seats reserved.</b>Your ${ready.length === 1 ? 'ticket is' : 'tickets are'} ready below.</span></div>` : ''}
   ${swBanner}${keepNote()}${summary()}
   <section class="card ok state"><h2>${locked.length ? 'One more step' : 'You\u2019re all set'}</h2>
     <p>${locked.length ? `Reserve your seat${O.qty === 1 ? '' : 's'} to unlock your ticket${O.qty === 1 ? '' : 's'}.` : `Your ${O.qty === 1 ? 'ticket is' : O.qty + ' tickets are'} ready. Show each ticket on your phone at the entrance. You can come back to this page anytime to see or download ${O.qty === 1 ? 'it' : 'them'} again.`}</p></section>
