@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Free slots | Admin</title>
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="stylesheet" href="app.css?v=21">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="modal.js?v=2"></script><script src="common.js?v=22"></script>
+<style>
+.fa-sw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fa-tg{width:54px;height:30px;border-radius:15px;border:1px solid #3f7a58;background:#1b1b22;position:relative;cursor:pointer;flex:none;padding:0;transition:background .2s}
+.fa-tg i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#9db3a8;transition:left .2s,background .2s}
+.fa-tg[aria-checked=true]{background:rgba(57,255,122,.25);border-color:var(--acc)}
+.fa-tg[aria-checked=true] i{left:27px;background:var(--acc)}
+.fa-tg:disabled{opacity:.55;cursor:wait}
+.fa-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.fa-st div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(2,10,6,.5)}
+.fa-st b{display:block;font-size:1.4rem;line-height:1.2}.fa-st span{font-size:.8rem;color:var(--mut)}
+.fa-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
+.fa-tools input{flex:1 1 200px;max-width:340px}
+table.fa{width:100%;border-collapse:collapse;font-size:.92rem}
+table.fa th{text-align:left;font-size:.78rem;color:var(--mut);padding:8px;border-bottom:1px solid var(--line);font-weight:700}
+table.fa td{padding:9px 8px;border-bottom:1px solid rgba(36,80,58,.5);vertical-align:middle}
+.fa-seat{font-weight:700;color:var(--gold);white-space:nowrap}
+.fa-pill{font-size:.75rem;border-radius:10px;padding:2px 9px;border:1px solid #3f7a58;color:var(--mut);white-space:nowrap}
+.fa-pill.on{border-color:var(--acc);color:var(--acc);background:rgba(57,255,122,.1)}
+.fa-act{display:flex;gap:6px;flex-wrap:wrap}
+.fa-link{background:none;border:0;color:#ffd83a;font:inherit;font-size:.85rem;cursor:pointer;padding:2px 4px;text-decoration:underline dotted}
+.fa-link.d{color:#ff8b9c}
+.fa-note{margin-top:14px;font-size:.88rem}
+@media(max-width:700px){
+ table.fa thead{display:none}table.fa,table.fa tbody,table.fa tr,table.fa td{display:block;width:100%}
+ table.fa tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:rgba(2,10,6,.4)}
+ table.fa td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:right}
+ table.fa td::before{content:attr(data-l);color:var(--mut);font-size:.78rem;text-align:left;flex:none}
+ table.fa td.fa-ac{justify-content:flex-end}table.fa td.fa-ac::before{display:none}
+ .fa-act{justify-content:flex-end}
+}
+</style>
+</head>
+<body class="lo"><div class="wrap wide">
+
+<header class="top">
+  <div class="ph"><div><h1>Free slots</h1><p class="sub">Avengers: Doomsday (2026), Admin-access Only</p></div>
+    <nav class="switch" id="sw" hidden>
+      <a class="btn alt sm sw" href="ticket-admin-hpx6usp4.html">← Ticket sales</a>
+      <a class="btn alt sm sw" href="https://dwclbatch2002.github.io/blockscreening-doomsday/cinema-seatreservation-page/seat-admin-5ykjuvdb.html">Seat reservations →</a></nav></div>
+  <div class="acts" id="topbtns" hidden><button class="btn alt sm" id="logout" type="button">Log out</button></div>
+</header>
+
+<div class="err" id="fatal" role="alert" hidden></div>
+<form id="login" class="login" autocomplete="on" novalidate>
+  <h2>Admin sign in</h2>
+  <p class="ls">Authorized access only</p>
+  <label for="em">Username</label><input id="em" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div class="err" id="lerr" role="alert" hidden></div>
+  <button class="btn cta" type="submit">Sign in</button>
+</form>
+
+<div id="app" hidden>
+  <div class="card">
+    <div class="fa-sw">
+      <button class="fa-tg" id="tg" type="button" role="switch" aria-checked="false" aria-labelledby="tgl"><i></i></button>
+      <div><b id="tgl">Free slots offer: …</b><div class="mut small" id="tgs"></div></div>
+    </div>
+    <div class="fa-st" id="stats"></div>
+    <div class="note" id="rep" hidden></div>
+    <div class="fa-note mut">Registration page: <a id="plink" href="free-seniors.html" target="_blank" rel="noopener">free-seniors.html</a> <button class="fa-link" id="cpl" type="button">Copy link</button></div>
+  </div>
+
+  <div class="card">
+    <div class="fa-tools">
+      <input id="q" type="search" placeholder="Search name or seat" aria-label="Search" autocomplete="off">
+      <button class="btn alt sm" id="refresh" type="button">Refresh</button>
+      <button class="btn sm" id="csv" type="button">Export CSV</button>
+      <button class="btn alt sm" id="cpn" type="button">Copy names</button>
+      <button class="btn alt sm danger" id="clr" type="button">Clear all names</button>
+    </div>
+    <div class="err" id="aerr" role="alert" hidden></div>
+    <table class="fa"><thead><tr><th>#</th><th>Name</th><th>Seat</th><th>Registered</th><th>Arrived</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="mut small" id="empty" hidden>No names yet.</p>
+  </div>
+</div>
+
+</div>
+<script>
+'use strict';
+const ADMIN_LOGIN_EMAIL = 'admin@dwclbatch2002.github.io', adminEmail = u => u.trim().toLowerCase() === 'admin' ? ADMIN_LOGIN_EMAIL : '';
+let D = null, busy = false, timer = null, leaving = false;
+const fmt = d => d ? new Date(d).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const seatTxt = s => { const m = /^([A-Z])(\d+)$/.exec(s || ''); return m ? 'Row ' + m[1] + ' · ' + m[2] : s; };
+const aerr = t => { $('aerr').textContent = t; $('aerr').hidden = !t; };
+const fail = (t, title) => ui.alert(t, { title: title || 'Could not complete that', danger: true });
+function toast(t) { let el = $('rtoast'); if (!el) { el = document.createElement('div'); el.id = 'rtoast'; el.className = 'rtoast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2200); }
+function showLogin(msg) { document.body.classList.add('lo'); $('login').hidden = false; $('app').hidden = true; $('sw').hidden = true; $('topbtns').hidden = true; if (msg) { $('lerr').textContent = msg; $('lerr').hidden = false; } }
+async function start() {
+  document.body.classList.remove('lo'); $('login').hidden = true; $('app').hidden = false; $('sw').hidden = false; $('topbtns').hidden = false;
+  const ok = await load(); if (!ok) return;
+  clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !busy) load(true); }, 30000);
+}
+async function load(quiet) {
+  const { data, error } = await sb.rpc('admin_free_list');
+  if (error) {
+    if (/Not allowed|JWT|permission/i.test(error.message)) { await sb.auth.signOut().catch(() => {}); showLogin('Your login expired or is not allowed. Please sign in again.'); return false; }
+    if (/function .*admin_free_list|schema cache|could not find/i.test(error.message)) { aerr('The free-slots database upgrade has not been run yet. Run free-slots-upgrade.sql in the Supabase SQL Editor first.'); return false; }
+    if (!quiet) aerr('Could not load: ' + error.message); return false;
+  }
+  aerr(''); D = typeof data === 'string' ? JSON.parse(data) : data; draw(); return true;
+}
+function draw() {
+  const rows = D.rows || [], arrived = rows.filter(r => r.arrived).length, open = (D.open || []);
+  const tg = $('tg'); tg.setAttribute('aria-checked', D.on ? 'true' : 'false');
+  $('tgl').textContent = 'Free slots offer: ' + (D.on ? 'ON' : 'OFF');
+  $('tgs').textContent = D.on ? 'The registration page is open and the seats are locked on the seat map.' : (rows.length ? 'Registration is closed. People already registered keep their seat. All other seats are on sale.' : 'Registration is closed and no seats are locked.');
+  $('stats').innerHTML = `<div><b>${D.registered}</b><span>Registered</span></div><div><b>${D.locked}</b><span>Seats locked</span></div><div><b>${open.length}</b><span>Locked, still free</span></div><div><b>${arrived}</b><span>Arrived</span></div>`;
+  const rp = D.replacements || [];
+  $('rep').hidden = !rp.length; if (rp.length) $('rep').innerHTML = `<b>Replacement seats in use:</b> ${rp.map(esc).join(', ')}. Some of your preferred seats had already been bought, so the nearest open seats were locked instead.`;
+  const q = $('q').value.trim().toLowerCase();
+  const list = rows.filter(r => !q || r.name.toLowerCase().includes(q) || r.seat.toLowerCase().includes(q));
+  $('rows').innerHTML = list.map(r => `<tr data-id="${r.id}">
+    <td data-l="#">${r.slot}</td><td data-l="Name"><b>${esc(r.name)}</b></td><td data-l="Seat"><span class="fa-seat">${esc(seatTxt(r.seat))}</span></td>
+    <td data-l="Registered">${esc(fmt(r.at))}</td>
+    <td data-l="Arrived"><span class="fa-pill${r.arrived ? ' on' : ''}">${r.arrived ? 'Arrived ' + esc(fmt(r.arrived).split(', ').pop()) : 'Not yet'}</span></td>
+    <td class="fa-ac"><div class="fa-act"><button class="fa-link" data-a="arr" type="button">${r.arrived ? 'Undo arrived' : 'Mark arrived'}</button><button class="fa-link" data-a="ren" type="button">Edit name</button><button class="fa-link d" data-a="del" type="button">Delete</button></div></td></tr>`).join('');
+  $('empty').hidden = !!list.length; $('empty').textContent = rows.length ? 'No match.' : 'No names yet.';
+}
+$('tg').onclick = async () => {
+  if (busy || !D) return; const turnOn = !D.on;
+  const reg = D.registered;
+  const msg = turnOn
+    ? 'Turn the free slots ON?\n\nThis locks 30 seats on the seat map (E1–E6, E15–E20, F1–F6, F15–F20, G4–G6, G15–G17), lowers the tickets that can be sold online by the same amount, and opens the registration page. If a preferred seat is already bought, the nearest open seat is locked instead.'
+    : 'Turn the free slots OFF?\n\nThe registration page closes. Seats with no name go back on sale right away.' + (reg ? '\n\n' + reg + ' registered ' + (reg === 1 ? 'person keeps' : 'people keep') + ' their seat until you delete their name.' : '');
+  if (!(await ui.confirm(msg, { title: turnOn ? 'Turn ON free slots' : 'Turn OFF free slots', ok: turnOn ? 'Turn ON' : 'Turn OFF' }))) return;
+  busy = true; $('tg').disabled = true;
+  try {
+    const { data, error } = await sb.rpc('admin_set_free_slots', { p_on: turnOn });
+    if (error) throw error;
+    const d = (typeof data === 'string' ? JSON.parse(data) : data) || {}, det = d.detail || {};
+    await load(true);
+    if (turnOn) {
+      const rp = det.replaced || [];
+      toast('Free slots ON: ' + (det.locked || 0) + ' seats locked');
+      if (rp.length) await ui.alert('Some preferred seats were already bought, so these nearby seats were locked instead:\n\n' + rp.map(x => x.from + ' → ' + x.to).join('\n'), { title: 'Replacement seats' });
+      if (det.short) await ui.alert('Only ' + det.locked + ' seats could be locked. ' + det.short + ' more could not be found.', { title: 'Not all 30 locked', danger: true });
+    } else toast('Free slots OFF');
+  } catch (e) { await fail(String(e.message || e), turnOn ? 'Could not turn ON' : 'Could not turn OFF'); }
+  finally { busy = false; $('tg').disabled = false; }
+};
+$('rows').onclick = async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; if (busy) return toast('One moment…');
+  const id = +b.closest('tr').dataset.id, r = D.rows.find(x => x.id === id); if (!r) return;
+  busy = true;
+  try {
+    if (b.dataset.a === 'arr') {
+      r.arrived = r.arrived ? null : new Date().toISOString(); draw();
+      const { error } = await sb.rpc('admin_free_arrived', { p_id: id, p_on: !!r.arrived }); if (error) throw error;
+    } else if (b.dataset.a === 'ren') {
+      const v = await ui.prompt('Full name for ' + seatTxt(r.seat), { value: r.name, title: 'Edit name' });
+      if (v == null) { busy = false; return; }
+      const { error } = await sb.rpc('admin_free_rename', { p_id: id, p_name: v }); if (error) throw error; await load(true); toast('Name updated');
+    } else if (b.dataset.a === 'del') {
+      const msg = 'Delete ' + r.name + '?\n\n' + (D.on ? 'Seat ' + r.seat + ' stays locked and goes to the next person who registers.' : 'Seat ' + r.seat + ' goes back on sale.');
+      if (!(await ui.confirm(msg, { title: 'Delete name', ok: 'Delete', danger: true }))) { busy = false; return; }
+      const { error } = await sb.rpc('admin_free_delete', { p_id: id }); if (error) throw error; await load(true); toast('Deleted');
+    }
+  } catch (err) { await fail(String(err.message || err)); await load(true); }
+  finally { busy = false; }
+};
+$('q').oninput = () => D && draw();
+$('refresh').onclick = async () => { const b = $('refresh'); b.disabled = true; b.textContent = 'Refreshing…'; await Promise.all([load(), new Promise(r => setTimeout(r, 500))]); b.disabled = false; b.textContent = 'Refresh'; };
+$('cpl').onclick = () => { const u = new URL('free-seniors.html', location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied'), () => ui.prompt('Copy this link', { value: u, title: 'Registration link' })); };
+$('cpn').onclick = () => { if (!D || !D.rows.length) return toast('No names yet'); const t = D.rows.map(r => r.slot + '. ' + r.name + ' (' + r.seat + ')').join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Names copied'), () => ui.prompt('Copy the list', { value: t, title: 'Names' })); };
+const cell = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+$('csv').onclick = () => {
+  if (!D || !D.rows.length) return toast('No names yet');
+  const lines = [['Slot', 'Name', 'Seat', 'Registered', 'Arrived'].map(cell).join(',')].concat(D.rows.map(r => [r.slot, r.name, r.seat, fmt(r.at), r.arrived ? fmt(r.arrived) : ''].map(cell).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'free-slots-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+$('clr').onclick = async () => {
+  if (busy || !D) return; if (!D.rows.length) return toast('Nothing to clear');
+  if (!(await ui.confirm('Delete all ' + D.rows.length + ' names?\n\nExport the CSV first if you need a record. This cannot be undone.' + (D.on ? '' : '\n\nTheir seats go back on sale.'), { title: 'Clear all names', ok: 'Continue', danger: true }))) return;
+  if (!(await ui.confirm('Really delete all ' + D.rows.length + ' names?', { title: 'Are you sure?', ok: 'Delete all', danger: true }))) return;
+  busy = true;
+  try { const { error } = await sb.rpc('admin_free_clear'); if (error) throw error; await load(true); toast('All names deleted'); } catch (e) { await fail(String(e.message || e)); } finally { busy = false; }
+};
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('lerr').hidden = true;
+  if (!$('em').value.trim() || !$('pw').value) { $('lerr').textContent = 'Enter your username and password.'; $('lerr').hidden = false; return; }
+  const ae = adminEmail($('em').value);
+  if (!ae) { $('lerr').textContent = 'Login failed. Check your username and password.'; $('lerr').hidden = false; return; }
+  const { error } = await sb.auth.signInWithPassword({ email: ae, password: $('pw').value });
+  if (error) { $('lerr').textContent = 'Login failed. Check your username and password.'; $('lerr').hidden = false; return; }
+  start();
+};
+$('logout').onclick = async () => { leaving = true; clearInterval(timer); showLogin(); try { await sb.auth.signOut(); } catch (_) {} location.reload(); };
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !leaving && !$('app').hidden) showLogin('You were signed out. Please sign in again.'); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden && !busy) load(true); });
+(async () => { try { const { data } = await sb.auth.getSession(); if (data && data.session) start(); } catch (e) { const f = $('fatal'); f.textContent = 'Could not start: ' + e.message; f.hidden = false; } })();
+</script>
+</body></html>

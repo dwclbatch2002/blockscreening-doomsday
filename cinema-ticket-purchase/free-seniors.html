@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FREE Slots for Senior Citizens | Avengers: Doomsday 3D</title>
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="apple-touch-icon" href="favicon.png?v=1">
+<meta name="description" content="Free slots for Senior Citizens: Avengers: Doomsday in 3D, December 19, 2026, 1:00 PM, A. Bichara Silverscreens, Cinema 4. DWCL Batch 2002 block screening.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FREE Avengers: Doomsday 3D slots for Senior Citizens">
+<meta property="og:description" content="First 30 names get a free slot. December 19, 2026, 1:00 PM, A. Bichara Silverscreens, Cinema 4.">
+<link rel="stylesheet" href="app.css?v=21">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script>
+<style>
+.fs-count{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.fs-count b{font-size:1.25rem}
+.fs-bar{height:12px;border-radius:8px;background:#1b1b22;border:1px solid #2c2c36;overflow:hidden}
+.fs-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:8px;transition:width .5s ease}
+.fs-bar.full i{background:#ff8b9c}
+.fs-fixed{border-left:4px solid var(--gold);background:rgba(255,216,58,.1);padding:11px 14px;border-radius:8px;margin:16px 0 4px;font-size:.93rem}
+.fs-fixed b{color:var(--gold)}
+.fs-chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-weight:400;font-size:.92rem;cursor:pointer}
+.fs-chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.fs-seat{text-align:center;margin:14px 0 6px;padding:18px 12px;border-radius:14px;border:1px dashed rgba(255,216,58,.6);background:rgba(255,216,58,.07)}
+.fs-seat .l{display:block;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.fs-seat b{display:block;font-size:2rem;line-height:1.2;color:var(--gold);letter-spacing:.02em}
+.fs-seat span.s{display:block;margin-top:2px;color:var(--ink);font-size:.95rem}
+.fs-ok{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(57,255,122,.45);background:rgba(57,255,122,.1);color:var(--acc);margin:0 auto 8px}
+.fs-mid{text-align:center}
+.fs-small{font-size:.8rem;color:var(--mut);margin:12px 0 0;line-height:1.5}
+.fs-cta{width:100%;margin-top:16px;padding:14px 20px;font-size:1rem}
+.fs-sk{height:120px;border-radius:12px;background:rgba(255,255,255,.05)}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="top">
+  <div><div id="brandslot"></div><h1>FREE slots for Senior Citizens</h1>
+  <p class="sub">Avengers: Doomsday in 3D, December 19, 2026 at 1:00 PM, A. Bichara Silverscreens, Cinema 4</p></div>
+</header>
+
+<div id="view" aria-live="polite"><div class="fs-sk" role="status"><span class="sr-only">Loading…</span></div></div>
+
+</div>
+<script>
+'use strict';
+$('brandslot').outerHTML = BRAND_HTML;
+const KEY = 'free_slot_v1';
+const TOTAL_LABEL = 30;
+let st = null, saved = null, busy = false, regAnother = false, timer = null;
+
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { saved = null; }
+const seatLabel = s => { const m = /^([A-Z])(\d+)$/.exec(s || ''); return m ? { row: m[1], num: m[2] } : { row: '', num: s || '' }; };
+const first = n => String(n || '').trim().split(/\s+/)[0] || '';
+
+function counter() {
+  const tot = st.total || TOTAL_LABEL, reg = Math.min(st.registered || 0, tot), left = Math.max(tot - reg, 0), pct = tot ? Math.round(reg * 100 / tot) : 0;
+  return `<div class="fs-count"><b>${reg} of ${tot} registered</b><span class="${left ? 'mut' : ''}" style="${left ? '' : 'color:var(--err);font-weight:700'}">${left ? left + ' left' : 'Full'}</span></div>
+    <div class="fs-bar${left ? '' : ' full'}" role="img" aria-label="${reg} of ${tot} slots taken"><i style="width:${pct}%"></i></div>`;
+}
+const FIXED = `<div class="fs-fixed"><b>Please note:</b> free-slot seats are <b>fixed and assigned automatically</b>, in the order people register. You cannot choose, change, or swap your seat.</div>`;
+
+function resultCard(r) {
+  const s = seatLabel(r.seat);
+  return `<div class="card ok fs-mid">
+    <div class="fs-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 style="margin:0">You're in, ${esc(first(r.name))}</h2>
+    <p class="mut" style="margin:.3em 0 0">Free slot ${esc(r.slot)} of ${esc(r.total || TOTAL_LABEL)} is yours.</p>
+    <div class="fs-seat"><span class="l">Your seat</span><b>Row ${esc(s.row)} &middot; Seat ${esc(s.num)}</b><span class="s">${esc(r.name)}</span></div>
+    <p style="margin:10px 0 0">December 19, 2026 &middot; 1:00 PM<br>A. Bichara Silverscreens, Cinema 4</p>
+    ${FIXED.replace('margin:16px 0 4px', '')}
+    <div class="note keepid" style="text-align:left"><b>Take a screenshot of this screen.</b> Show it with your <b>valid Senior Citizen ID</b> at the door.</div>
+    <button class="btn alt sm" id="another" type="button" style="margin-top:14px">Register another person</button>
+  </div>`;
+}
+
+function view() {
+  const v = $('view');
+  if (!st) { v.innerHTML = `<div class="card"><p style="margin:0">We couldn't load this page right now. Check your connection and <a href="" onclick="location.reload();return false">try again</a>.</p></div>`; return; }
+  if (saved && !regAnother) { v.innerHTML = resultCard(saved); $('another').onclick = () => { regAnother = true; view(); }; return; }
+  if (!st.on) {
+    v.innerHTML = `<div class="card"><h2 style="margin:0 0 6px">Not available right now</h2><p class="mut" style="margin:0">Free slot registration is closed. Regular tickets are still on sale.</p><a class="btn fs-cta" style="display:block;text-align:center;text-decoration:none" href="index.html">Buy a ticket</a></div>`;
+    return;
+  }
+  const left = Math.max((st.total || 0) - (st.registered || 0), 0);
+  if (!left) {
+    v.innerHTML = `<div class="card">${counter()}<div class="note" style="margin-top:16px">All free slots have been taken. Thank you for your interest.</div><p class="mut" style="margin:14px 0 0">Regular tickets are still on sale.</p><a class="btn fs-cta" style="display:block;text-align:center;text-decoration:none" href="index.html">Buy a ticket</a></div>`;
+    return;
+  }
+  const keepName = $('nm') ? $('nm').value : '', keepChk = $('ag') ? $('ag').checked : false;
+  v.innerHTML = `<div class="card">${counter()}
+    <p style="margin:16px 0 0">The first ${esc(st.total)} names to register get a <b>free slot</b> to watch Avengers: Doomsday in 3D. Only your name is needed.</p>
+    ${FIXED}
+    <form id="f" novalidate autocomplete="off">
+      <label for="nm">Full name (as shown on your Senior Citizen ID)</label>
+      <input id="nm" type="text" maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Juan Dela Cruz" required>
+      <label class="fs-chk" for="ag"><input id="ag" type="checkbox"><span>I understand my seat is assigned automatically and cannot be changed, and I will present my valid Senior Citizen ID at the door.</span></label>
+      <button class="btn fs-cta" id="go" type="submit">Reserve my free slot</button>
+    </form>
+    <p class="fs-small">Your name is used only for this event's attendance list and is deleted after the screening. Questions? <a href="mailto:dwclbatch2002@gmail.com">dwclbatch2002@gmail.com</a></p>
+  </div>`;
+  $('nm').value = keepName; $('ag').checked = keepChk;
+  $('f').addEventListener('submit', submit);
+}
+
+async function submit(e) {
+  e.preventDefault(); if (busy) return;
+  const nm = $('nm'), ag = $('ag'), go = $('go'), name = nm.value.replace(/\s+/g, ' ').trim();
+  if (name.length < 4 || !name.includes(' ')) return fieldErr(nm, 'Enter your full name (first and last name).');
+  if (/[0-9<>@\/\\{}\[\]|;:=+*#$%^&_~`"?!]/.test(name)) return fieldErr(nm, 'Use letters only in your name.');
+  if (!ag.checked) return fieldErr(ag, 'Please tick the box to continue.', ag.closest('label'));
+  busy = true; go.disabled = true; go.textContent = 'Reserving…'; clearFieldErrs();
+  try {
+    const { data, error } = await sb.rpc('free_register', { p_name: name });
+    if (error) throw error;
+    saved = data; regAnother = false;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {}
+    st = Object.assign({}, st, { registered: data.registered, total: data.total });
+    view(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    const m = String(err && err.message || '');
+    const friendly = /already registered/i.test(m) ? m : /not available/i.test(m) ? 'Free slots are not available right now.' : /All free slots/i.test(m) ? 'All free slots have been taken.' :
+      /full name|letters only|too many/i.test(m) ? m : 'We could not save your registration. Check your connection and try again.';
+    if (/not available|All free slots/i.test(m)) { await load(); return; }
+    go.disabled = false; go.textContent = 'Reserve my free slot'; fieldErr(nm, friendly);
+  } finally { busy = false; if ($('go')) { $('go').disabled = false; $('go').textContent = 'Reserve my free slot'; } }
+}
+
+async function load() {
+  try { const { data, error } = await sb.rpc('free_status'); if (error) throw error; st = data; } catch (_) { if (!st) st = null; }
+  if (!busy && !(document.activeElement && document.activeElement.id === 'nm' && $('nm').value)) view();
+  else if (st && $('view').querySelector('.fs-count')) { const c = $('view').querySelector('.fs-count').parentNode; const tmp = document.createElement('div'); tmp.innerHTML = counter(); c.querySelector('.fs-count').outerHTML = tmp.children[0].outerHTML; c.querySelector('.fs-bar').outerHTML = tmp.children[1].outerHTML; }
+}
+load(); timer = setInterval(() => { if (!document.hidden) load(); }, 20000);
+</script>
+</body></html>
