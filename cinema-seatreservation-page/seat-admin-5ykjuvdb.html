@@ -20,6 +20,11 @@
 .btn:not(.alt):hover:not(:disabled){filter:brightness(1.12)}
 .btn.sw:hover:not(:disabled){background:rgba(255,216,58,.12);border-color:#ffd83a}
 .btn.danger.alt:hover:not(:disabled){background:rgba(255,139,156,.14);border-color:#ff8b9c}
+.sclr{position:absolute;right:42px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:0;border-radius:50%;cursor:pointer;padding:0;color:#cfe0d6}
+.sclr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.sclr:hover,.sclr:focus-visible{background:rgba(255,139,156,.25);color:#ff8b9c;outline:0}
+#q:placeholder-shown+.sclr{display:none}   /* nothing typed: no x */
+#sbs input{padding-right:84px}
 </style>
 <style>.cv.sb{font-weight:600}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;flex:none}
@@ -97,7 +102,7 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
   <div class="card"><p id="sum"></p><div class="cap" id="cap"></div><div class="bar"><div class="barl"><button class="btn alt sm" id="rf" type="button">Refresh</button></div><button class="btn alt sm" id="out">Log out</button></div>
   </div>
   <details class="card fold" id="lstc" open><summary><span>Reservations <small id="lstn"></small></span></summary>
-    <div class="sbox sbs" id="sbs"><input id="q" placeholder="Search name, ref, ticket, guest, seat or order" aria-label="Search reservations and tickets" autocomplete="off"><button type="button" id="qgo" class="sgo" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>
+    <div class="sbox sbs" id="sbs"><input id="q" placeholder="Search name, ref, ticket, guest, seat or order" aria-label="Search reservations and tickets" autocomplete="off"><button type="button" id="qclr" class="sclr" aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="qgo" class="sgo" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>
     <p class="mut small" style="margin:6px 0 4px">Every ticket from approved orders. <b>Reserved</b> rows show the seats chosen; <b>Not reserved yet</b> rows are tickets still waiting for their holder to pick seats.</p>
     <div class="flt" id="flt" role="group" aria-label="Filter the list"></div>
     <div style="overflow-x:auto"><table><thead><tr><th>Status</th><th>Ref</th><th>Moviegoer</th><th>Ticket</th><th>Other moviegoers</th><th>Seats</th><th>Order</th><th>Booked</th><th></th></tr></thead><tbody id="tb"></tbody></table></div><div class="more" id="tbmore"></div>
@@ -166,7 +171,7 @@ function draw(){const T=TK,q=$('q').value.trim().toLowerCase();
   pager('tbmore',LST.length,'tb');$('lstn').textContent='('+(BK.length+T.filter(x=>x.status!=='used').length)+')';
   drawMap()
 }
-$('q').oninput=()=>{LIM.tb=STEP;draw()};$('qgo').onclick=()=>{LIM.tb=STEP;draw();$('q').focus()};
+$('q').oninput=()=>{LIM.tb=STEP;draw()};$('qgo').onclick=()=>{LIM.tb=STEP;draw();$('q').focus()};$('qclr').onclick=()=>{const q=$('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;HL=new Set(b.dataset.show.split(',').filter(Boolean));$('mapc').open=true;drawMap();$('mapc').scrollIntoView({behavior:'smooth',block:'start'});clearTimeout(hlT);hlT=setTimeout(()=>{HL=new Set();drawMap()},8000)});
 $('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FLT=b.dataset.f;LIM.tb=STEP;draw()};
 {const sp=new URLSearchParams(location.search).get('q');if(sp)$('q').value=sp}
