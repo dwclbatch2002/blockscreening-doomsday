@@ -540,13 +540,17 @@ let toastT = null;
 function toast(t) { let el = document.getElementById('rtoast'); if (!el) { el = document.createElement('div'); el.id = 'rtoast'; el.className = 'rtoast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2000); }
 function fitStats() {                                    // big numbers (e.g. revenue) shrink to fit their tile instead of being cut off
   document.querySelectorAll('#stats .stat b').forEach(b => {
+    const cur = b.textContent, fin = b.dataset.final;                  // while a number is still counting up, measure the FINAL text so the size never grows back and gets cut off
+    if (fin && fin !== cur) b.textContent = fin;
     b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize);
     while (b.scrollWidth > b.clientWidth + 0.5 && f > 11) { f -= 0.5; b.style.fontSize = f + 'px'; }
+    if (fin && fin !== cur) b.textContent = cur;
   });
 }
 addEventListener('resize', () => fitStats());
 try { let fq = 0; new ResizeObserver(() => { cancelAnimationFrame(fq); fq = requestAnimationFrame(fitStats); }).observe(document.getElementById('stats')); } catch (_) {}   // also re-fit when the tiles first appear or change size (e.g. the page was drawn while hidden)
 try { document.fonts && document.fonts.ready.then(() => fitStats()); } catch (_) {}
+try { document.fonts && document.fonts.addEventListener('loadingdone', () => fitStats()); addEventListener('load', () => fitStats()); } catch (_) {}   // a web font arriving late changes the text width: fit again
 const setHtml = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };           // only rewrite a block when its content really changed: no flicker, scroll position and hover stay put
 /* ---------- motion & small visuals (all short, one-time effects: nothing runs continuously except one slow pulse on pending badges) ---------- */
 const RM = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (_) { return false; } };
@@ -565,7 +569,7 @@ function fx() {
     (function step(t) {
       if (!b.isConnected) return; const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); let k = 0;
       b.textContent = p >= 1 ? txt : txt.replace(/\d[\d,]*(?:\.\d+)?/g, tok => { const tv = parseFloat(tok.replace(/,/g, '')), v = (f[k] || 0) + (tv - (f[k] || 0)) * e; k++; return numFmt(v, tok); });
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) requestAnimationFrame(step); else fitStats();
     })(t0);
   });
   /* 2) a new payment slides in and glows */
