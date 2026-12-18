@@ -35,16 +35,17 @@ table.fa td{padding:9px 8px;border-bottom:1px solid rgba(36,80,58,.5);vertical-a
 @media(prefers-reduced-motion:reduce){.fa-toast{transition:none}}
 .fa-mapw{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 .fa-maph{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}
-#map{overflow-x:auto;padding-bottom:2px;display:grid;justify-content:center}
+#map{overflow-x:auto;padding-bottom:2px}
+.mwrap{margin:0 auto}
 .mrow{display:flex;align-items:center;margin:3px 0;white-space:nowrap}
 .mrl{flex:none;text-align:center;color:var(--mut);font-weight:700;font-size:.75rem}
 .mblk{display:flex;flex:none}
-.ms{flex:none;border:0;padding:0;border-radius:4px;background:#10201a;color:transparent;font-family:inherit;font-weight:700;line-height:1;margin-right:2px;display:grid;place-items:center;cursor:default;box-shadow:inset 0 0 0 1px #1d3a2b}
-.ms.opn{background:rgba(242,140,40,.18);box-shadow:inset 0 0 0 1.5px #f28c28;cursor:pointer}
+.ms{flex:none;border:0;padding:0;border-radius:4px;background:#10201a;color:#6f8f7e;letter-spacing:0;font-family:inherit;font-weight:700;line-height:1;margin-right:2px;display:grid;place-items:center;cursor:default;box-shadow:inset 0 0 0 1px #1d3a2b}
+.ms.opn{color:#ffb066;background:rgba(242,140,40,.18);box-shadow:inset 0 0 0 1.5px #f28c28;cursor:pointer}
 .ms.reg{background:#f28c28;color:#2a1500;box-shadow:none;cursor:pointer}
 .ms.rp{outline:2px dashed #fff;outline-offset:-4px}
 .ms.sel{box-shadow:0 0 0 2px #fff;position:relative;z-index:1}
-.mscr{margin:8px auto 0;max-width:420px;text-align:center;color:var(--mut);font-size:.68rem;letter-spacing:.3em;border-top:2px solid #3f7a58;border-radius:50% 50% 0 0/10px 10px 0 0;padding-top:4px}
+.mscr{margin:18px auto 0;width:70%;text-align:center;padding:8px;border-radius:4px 4px 30px 30px;background:linear-gradient(#d5dde0,#76828a);color:#0b3a1c;font-weight:700;letter-spacing:.5em;font-size:.8rem;box-shadow:0 -14px 34px rgba(190,230,255,.22)}
 .fa-info{min-height:1.5em;margin-top:10px;font-size:.92rem}
 .fa-lg{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:8px;font-size:.78rem;color:var(--mut)}
 .fa-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
@@ -177,23 +178,23 @@ function drawMap() {
   const box = $('map'); if (!box || !D) return;
   const reg = {}; (D.rows || []).forEach(r => { reg[r.seat] = r; });
   const open = new Set(D.open || []), rep = new Set(D.replacements || []);
-  const rs = new Set(['E', 'F', 'G']); Object.keys(reg).concat([...open]).forEach(x => rs.add(x[0]));
-  const letters = [...rs].filter(l => PLAN[l]).sort().reverse();                    // back rows on top, like the seat page
-  const W = Math.max(box.clientWidth || 300, 240), u = Math.max(10, Math.min(28, Math.floor(W / 23.8) - 2));
+  const letters = Object.keys(PLAN).sort().reverse();                              // the whole hall, back rows on top, like the seat page
+  const W = Math.max(box.clientWidth || 300, 240), u = Math.max(10, Math.min(28, Math.floor(W / 25) - 2)), TW = Math.round(25 * (u + 2)), lw = Math.round((u + 2) * 1.5);   // fits the screen width, like the seat page
   let h = '';
   letters.forEach(l => {
-    h += `<div class="mrow"><span class="mrl" style="width:${Math.round((u + 2) * 1.5)}px">${l}</span>`;
+    if (l === 'H') h += '<div style="height:' + Math.round(u * .9) + 'px"></div>';   // the walkway between rows I and H
+    h += `<div class="mrow"><span class="mrl" style="width:${lw}px">${l}</span>`;
     PLAN[l].forEach(([a, b, w, al], bi) => {
       h += `<div class="mblk" style="width:${w * (u + 2)}px;margin-right:${bi < PLAN[l].length - 1 ? u + 2 : 0}px${al === 'e' ? ';justify-content:flex-end' : ''}">`;
       for (let n = a; n <= b; n++) {
         const id = l + n, r = reg[id], o = open.has(id), cls = r ? 'reg' : o ? 'opn' : '';
-        h += `<button type="button" class="ms ${cls}${rep.has(id) ? ' rp' : ''}${selSeat === id ? ' sel' : ''}" data-seat="${id}" style="width:${u}px;height:${Math.round(u * .9)}px;font-size:${Math.max(8, Math.floor(u * .45))}px" aria-label="${id}${r ? ', ' + esc(r.name) : o ? ', locked, not yet taken' : ''}" title="${id}${r ? ': ' + esc(r.name) : ''}"${r || o ? '' : ' tabindex="-1"'}>${r && u >= 20 ? r.slot : ''}</button>`;
+        h += `<button type="button" class="ms ${cls}${rep.has(id) ? ' rp' : ''}${selSeat === id ? ' sel' : ''}" data-seat="${id}" style="width:${u}px;height:${Math.round(u * .9)}px;font-size:${Math.max(6, Math.floor(u * .38))}px" aria-label="${id}${r ? ', ' + esc(r.name) : o ? ', locked, not yet taken' : ''}" title="${id}${r ? ': ' + esc(r.name) : ''}"${r || o ? '' : ' tabindex="-1"'}>${u >= 20 ? id : n}</button>`;
       }
       h += '</div>';
     });
-    h += '</div>';
+    h += `<span class="mrl" style="width:${lw}px">${l}</span></div>`;
   });
-  setHtml(box, h + '<div class="mscr">SCREEN</div>');
+  setHtml(box, `<div class="mwrap" style="width:${TW}px">` + h + '<div class="mscr">SCREEN</div></div>');
   showInfo(selSeat);
 }
 function showInfo(id) {
