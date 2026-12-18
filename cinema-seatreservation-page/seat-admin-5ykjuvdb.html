@@ -56,6 +56,7 @@ html{background:#040806}body{background:transparent}body::before{inset:0;height:
 .mapbox{margin:12px 0 4px;overflow-x:auto}.mapbox svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto}
 .mapbox .av{fill:#10201a;stroke:#2f6b4a;stroke-width:1.2}
 .mapbox .rs{fill:#ffd83a;stroke:#ffd83a}
+.mapbox .rs.fr{fill:#f28c28;stroke:#f28c28}
 .mapbox .sn{fill:#2a2100;font:700 9px system-ui,sans-serif;pointer-events:none}
 .mapbox .rl{fill:#8a8a99;font:600 11px system-ui,sans-serif}
 .mapbox .scr{fill:none;stroke:#aeb7bd;stroke-width:3;stroke-linecap:round}.mapbox .sc{fill:#8a8a99;font:600 9px system-ui,sans-serif;letter-spacing:.3em}
@@ -63,6 +64,7 @@ html{background:#040806}body{background:transparent}body::before{inset:0;height:
 .stip{position:fixed;z-index:50;pointer-events:none;background:#06120c;border:1px solid var(--acc);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:.82rem;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.55);max-width:240px}.stip b{color:var(--acc)}.stip span{color:var(--mut)}
 .legend .k{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin:0}
 .legend .k.av{background:#10201a;border:1.5px solid #2f6b4a}.legend .k.rs{background:#ffd83a}
+.legend .k.fr{background:#f28c28}
 .more{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 0;font-size:.88rem}.more:empty{display:none}
 .fold .note{margin:12px 0;padding:10px 14px;border-radius:12px;border:1px solid #ffd83a;background:rgba(255,216,58,.1);font-size:.9rem}
 </style>
@@ -103,7 +105,7 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
   </details>
   <details class="card fold" id="mapc" open><summary><span>Seat plan <small>(for reference only)</small></span><span class="chips" id="mapchips"></span></summary>
     <div id="mapbox" class="mapbox" aria-label="Seat plan"></div>
-    <p class="legend"><span class="li"><i class="k av"></i>Available</span><span class="li"><i class="k rs"></i>Reserved</span><span class="mut hint">On a computer, hover a reserved seat to see who reserved it (on a phone, tap it). To cancel a reservation, use Cancel seat reservation in the list above.</span></p>
+    <p class="legend"><span class="li"><i class="k av"></i>Available</span><span class="li"><i class="k rs"></i>Reserved</span><span class="li"><i class="k fr"></i>Free slot (locked)</span><span class="mut hint">On a computer, hover a reserved seat to see who reserved it (on a phone, tap it). To cancel a reservation, use Cancel seat reservation in the list above.</span></p>
     <div id="stip" class="stip" role="tooltip" hidden></div>
   </details>
   <dialog id="dlg"><div class="dtop"><h2 id="dt" style="margin:0">Seat reservation image</h2><button type="button" class="xbtn" id="dx" aria-label="Close"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button></div>
@@ -126,7 +128,7 @@ function drawMap(){   // read-only picture of the seat plan: available vs reserv
   const W=Math.ceil((m.w+1.5)*u),H=Math.ceil((m.h+1.6)*u);let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Seat plan" preserveAspectRatio="xMidYMid meet">`;
   m.lab.forEach(l=>{o+=`<text x="${.55*u}" y="${l.y*u+u/2}" class="rl" dominant-baseline="central" text-anchor="middle">${l.r}</text><text x="${(m.w+.95)*u-g}" y="${l.y*u+u/2}" class="rl" dominant-baseline="central" text-anchor="middle">${l.r}</text>`});
   let rs=0;m.pos.forEach(p=>{const r=taken[p.id];if(r)rs++;
-    o+=`<rect x="${p.x*u}" y="${p.y*u}" width="${u-g}" height="${u-g}" rx="5" class="${r?'rs':'av'}${HL.has(p.id)?' hl':''}">${r?`<desc data-n="${esc(rn(r))}" data-s="${p.id}" data-r="${esc(r.ref)}"></desc>`:''}</rect>`;
+    o+=`<rect x="${p.x*u}" y="${p.y*u}" width="${u-g}" height="${u-g}" rx="5" class="${r?(r.ticket==='FREELOCK'?'rs fr':'rs'):'av'}${HL.has(p.id)?' hl':''}">${r?`<desc data-n="${esc(rn(r))}" data-s="${p.id}" data-r="${esc(r.ref)}"></desc>`:''}</rect>`;
     if(r)o+=`<text x="${p.x*u+(u-g)/2}" y="${p.y*u+(u-g)/2}" class="sn" dominant-baseline="central" text-anchor="middle">${p.id.slice(1)}</text>`});
   o+=`<path d="M${u*3} ${(m.h+.55)*u} Q${W/2} ${(m.h+.1)*u} ${W-u*3} ${(m.h+.55)*u}" class="scr"/><text x="${W/2}" y="${(m.h+1.25)*u}" class="sc" text-anchor="middle">SCREEN</text></svg>`;
   $('mapbox').innerHTML=o;
