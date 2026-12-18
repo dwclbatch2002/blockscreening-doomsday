@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your free ticket | Avengers: Doomsday 3D</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="apple-touch-icon" href="favicon.png?v=1">
+<link rel="stylesheet" href="app.css?v=21">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script><script src="free-ticket.js?v=1"></script>
+<style>
+.fs-ok{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(57,255,122,.45);background:rgba(57,255,122,.1);color:var(--acc);margin:0 auto 8px}
+.fs-mid{text-align:center}
+.fs-tk{margin:16px 0 0}
+.fs-tk .ph{aspect-ratio:900/1790;max-width:400px;margin:0 auto;border-radius:20px;background:rgba(255,255,255,.05)}
+.fs-fixed{border-left:4px solid var(--gold);background:rgba(255,216,58,.1);padding:11px 14px;border-radius:8px;margin:16px 0 4px;font-size:.93rem;text-align:left}
+.fs-fixed b{color:var(--gold)}
+.fs-bring{margin:14px 0 0;padding:14px;border-radius:14px;border:2px solid var(--gold);background:rgba(255,216,58,.1);text-align:center}
+.fs-bring h3{margin:0 0 4px;color:var(--gold);font-size:1.05rem;letter-spacing:.02em}
+.fs-bring p{margin:0 0 10px;font-size:.92rem}
+.fs-bring svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.fs-small{font-size:.8rem;color:var(--mut);margin:8px 0 0;line-height:1.5}
+.fs-cta{width:100%;margin-top:16px;padding:14px 20px;font-size:1rem}
+.fs-btns{display:grid;gap:10px;margin-top:16px}.fs-btns .fs-cta{margin:0}
+@media print{
+  body *{visibility:hidden}
+  .tk,.tk *{visibility:visible}
+  .tk{position:absolute;left:0;top:0;width:100%}
+  .tk img{max-width:none;width:100%;max-height:100vh;object-fit:contain;filter:none}
+}
+</style>
+</head>
+<body><div class="wrap">
+
+<header class="top">
+  <div><div id="brandslot"></div><h1>Your free ticket</h1>
+  <p class="sub">Avengers: Doomsday in 3D, December 19, 2026 at 1:00 PM, A. Bichara Silverscreens, Cinema 4</p></div>
+</header>
+
+<div id="view" aria-live="polite"><div class="card"><div class="ph" style="aspect-ratio:auto;height:140px;border-radius:12px;background:rgba(255,255,255,.05)" role="status"><span class="sr-only">Loading…</span></div></div></div>
+
+</div>
+<script>
+'use strict';
+$('brandslot').outerHTML = BRAND_HTML;
+const view = $('view');
+const tok = (new URLSearchParams(location.search).get('t') || '').trim();
+const seatLabel = s => { const m = /^([A-Z])(\d+)$/.exec(s || ''); return m ? { row: m[1], num: m[2] } : { row: '', num: s || '' }; };
+const first = n => String(n || '').trim().split(/\s+/)[0] || '';
+const FIXED = `<div class="fs-fixed"><b>Please note:</b> free-slot seats are <b>fixed and assigned automatically</b>. You cannot choose, change, or swap your seat.</div>`;
+
+function bad(msg) {
+  view.innerHTML = `<div class="card fs-mid"><h2 style="margin:0 0 6px">Ticket not found</h2><p class="mut" style="margin:0">${msg}</p>
+    <p class="fs-small" style="margin-top:14px">Need help? <a href="mailto:dwclbatch2002@gmail.com">dwclbatch2002@gmail.com</a></p></div>`;
+}
+(async () => {
+  if (tok.length < 20) return bad('This link is incomplete. Please open the full link you were given.');
+  let t = null;
+  try { const { data, error } = await sb.rpc('free_ticket', { p_token: tok }); if (error) throw error; t = typeof data === 'string' ? JSON.parse(data) : data; }
+  catch (_) { return bad('We could not load your ticket right now. Check your connection and refresh this page.'); }
+  if (!t) return bad('This link is not valid, or the registration was removed.');
+  const s = seatLabel(t.seat);
+  view.innerHTML = `<div class="card fs-mid">
+    <div class="fs-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 style="margin:0">${esc(first(t.name))}, here is your ticket</h2>
+    <p class="mut" style="margin:.3em 0 0">Free slot ${esc(t.slot)} of ${esc(t.total || 30)}</p>
+    <figure class="tk fs-tk"><img id="tkimg" alt="Your free ticket: Row ${esc(s.row)}, Seat ${esc(s.num)}" hidden><div class="ph" id="tkph"></div></figure>
+    <div class="fs-btns"><button class="btn fs-cta" id="tksave" type="button" disabled>Save my ticket (picture)</button><button class="btn alt fs-cta" id="tkprint" type="button" disabled>Print / save as PDF</button></div>
+    <p class="fs-small">If the picture opens instead, press and hold it, then tap Save.</p>
+    ${FIXED}
+    ${BRING}
+  </div>`;
+  try {
+    const d = await drawFreeTicket(t), img = $('tkimg');
+    img.src = d.url; img.hidden = false; $('tkph').remove();
+    $('tksave').disabled = false; $('tksave').onclick = () => ftSave(d.url, d.no);
+    $('tkprint').disabled = false; $('tkprint').onclick = () => window.print();
+  } catch (_) { $('tkph').outerHTML = '<div class="note" style="text-align:left">We could not draw the ticket picture. Please take a screenshot of this screen instead.</div>'; }
+})();
+</script>
+</body></html>

@@ -9,7 +9,7 @@
 <meta property="og:description" content="First 30 names get a free slot. December 19, 2026, 1:00 PM, A. Bichara Silverscreens, Cinema 4.">
 <link rel="stylesheet" href="app.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script>
+<script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script><script src="free-ticket.js?v=1"></script>
 <style>
 .fs-count{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .fs-count b{font-size:1.25rem}
@@ -38,6 +38,13 @@
 .fs-bring h3{margin:0 0 4px;color:var(--gold);font-size:1.05rem;letter-spacing:.02em}
 .fs-bring p{margin:0 0 10px;font-size:.92rem}
 .fs-bring svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.fs-tk{margin:16px 0 0}
+.fs-tk .ph{aspect-ratio:900/1790;max-width:400px;margin:0 auto;border-radius:20px;background:rgba(255,255,255,.05)}
+.fs-link{margin:14px 0 0;padding:14px;border-radius:14px;border:2px solid var(--acc);background:rgba(57,255,122,.08);text-align:center}
+.fs-link h3{margin:0 0 4px;color:var(--acc);font-size:1.05rem;letter-spacing:.02em}
+.fs-link p{margin:0 0 10px;font-size:.92rem}
+.fs-link .u{background:#fff;color:#111;border-radius:10px;padding:10px;font-size:.8rem;word-break:break-all;text-align:left;user-select:all}
+.fs-link .btn{margin-top:10px;width:100%}
 .fs-small{font-size:.8rem;color:var(--mut);margin:12px 0 0;line-height:1.5}
 .fs-cta{width:100%;margin-top:16px;padding:14px 20px;font-size:1rem}
 .fs-sk{height:120px;border-radius:12px;background:rgba(255,255,255,.05)}
@@ -71,22 +78,11 @@ function counter() {
 }
 const FIXED = `<div class="fs-fixed"><b>Please note:</b> free-slot seats are <b>fixed and assigned automatically</b>, in the order people register. You cannot choose, change, or swap your seat.</div>`;
 
-const ID_ART = `<svg viewBox="0 0 300 190" role="img" aria-label="Sample picture of a Senior Citizen ID card">
-  <rect x="2" y="2" width="296" height="186" rx="14" fill="#f3f6ee" stroke="#9fb08a" stroke-width="2"/>
-  <rect x="2" y="2" width="296" height="38" rx="14" fill="#2f6b3a"/><rect x="2" y="26" width="296" height="14" fill="#2f6b3a"/>
-  <text x="150" y="26" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.5">SENIOR CITIZEN ID</text>
-  <rect x="18" y="56" width="82" height="100" rx="6" fill="#dfe6d6" stroke="#9fb08a"/>
-  <circle cx="59" cy="92" r="17" fill="#b4c1a5"/><path d="M26 152c2-24 18-34 33-34s31 10 33 34z" fill="#b4c1a5"/>
-  <rect x="116" y="62" width="150" height="9" rx="4" fill="#c5cfb9"/><rect x="116" y="82" width="110" height="9" rx="4" fill="#c5cfb9"/>
-  <rect x="116" y="102" width="130" height="9" rx="4" fill="#c5cfb9"/><rect x="116" y="122" width="90" height="9" rx="4" fill="#c5cfb9"/>
-  <rect x="116" y="142" width="64" height="14" rx="3" fill="#2f6b3a" opacity=".85"/>
-  <text x="150" y="178" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7a5c">SAMPLE ONLY &middot; bring your own valid ID</text></svg>`;
 const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const WHEN = `<div class="fs-when">
   <div>${ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span><b>Saturday, December 19, 2026</b><small>Avengers: Doomsday in 3D</small></span></div>
   <div>${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span><b>1:00 PM</b><small>Please arrive early</small></span></div>
   <div>${ico('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}<span><b>A. Bichara Silverscreens, Cinema 4</b><small>DWCL Batch 2002 Block Screening</small></span></div></div>`;
-const BRING = `<div class="fs-bring"><h3>BRING YOUR VALID SENIOR CITIZEN ID</h3><p>No ID, no free seat. Show this screen <b>and</b> your valid Senior Citizen ID at the door.</p>${ID_ART}</div>`;
 
 function resultCard(r) {
   const s = seatLabel(r.seat);
@@ -94,15 +90,25 @@ function resultCard(r) {
     <div class="fs-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 style="margin:0">You're in, ${esc(first(r.name))}</h2>
     <p class="mut" style="margin:.3em 0 0">Free slot ${esc(r.slot)} of ${esc(r.total || TOTAL_LABEL)} is yours.</p>
-    <div class="fs-seat"><span class="l">Your seat</span><b>Row ${esc(s.row)} &middot; Seat ${esc(s.num)}</b><span class="s">${esc(r.name)}</span></div>
-    ${WHEN}
+    <figure class="tk fs-tk"><img id="tkimg" alt="Your free ticket: Row ${esc(s.row)}, Seat ${esc(s.num)}" hidden><div class="ph" id="tkph"></div></figure>
+    <button class="btn fs-cta" id="tksave" type="button" disabled>Save my ticket (picture)</button>
+    <p class="fs-small" style="margin-top:8px">If the picture opens instead, press and hold it, then tap Save.</p>
+    ${r.token ? `<div class="fs-link"><h3>YOUR TICKET LINK</h3><p>Save this link. You can open your ticket again anytime, even if you lose the picture.</p><div class="u" id="tklink">${esc(ftLink(r.token))}</div><button class="btn" id="tkcopy" type="button">Copy my ticket link</button></div>` : ''}
     ${FIXED.replace('margin:16px 0 4px', '')}
     ${BRING}
-    <div class="note keepid" style="text-align:left"><b>Take a screenshot of this screen</b> so you can show it at the door.</div>
+    <div class="note keepid" style="text-align:left"><b>Take a screenshot of this screen</b> or save the ticket picture, so you can show it at the door.</div>
     <button class="btn alt sm" id="another" type="button" style="margin-top:14px">Register another person</button>
   </div>`;
 }
 
+async function paintTicket(r) {                    // draws the ticket picture, then turns on Save and Copy link
+  try {
+    const t = await drawFreeTicket(r), img = $('tkimg'); if (!img) return;
+    img.src = t.url; img.hidden = false; if ($('tkph')) $('tkph').remove();
+    const sv = $('tksave'); if (sv) { sv.disabled = false; sv.onclick = () => ftSave(t.url, t.no); }
+  } catch (_) { const p = $('tkph'); if (p) p.outerHTML = '<div class="note" style="text-align:left">We could not draw the ticket picture. Please take a screenshot of this screen instead.</div>'; }
+  const cp = $('tkcopy'); if (cp) cp.onclick = async () => { const ok = await ftCopy(ftLink(r.token)); cp.textContent = ok ? 'Copied ✓' : 'Press and hold the link above to copy'; setTimeout(() => { if ($('tkcopy')) $('tkcopy').textContent = 'Copy my ticket link'; }, 2500); };
+}
 function kindOf() {
   if (!st) return 'error';
   if (saved && !regAnother) return 'saved';
@@ -112,7 +118,7 @@ function kindOf() {
 function view() {
   const v = $('view'); kind = kindOf();
   if (!st) { v.innerHTML = `<div class="card"><p style="margin:0">We couldn't load this page right now. Check your connection and <a href="" onclick="location.reload();return false">try again</a>.</p></div>`; return; }
-  if (saved && !regAnother) { v.innerHTML = resultCard(saved); $('another').onclick = () => { regAnother = true; view(); }; return; }
+  if (saved && !regAnother) { v.innerHTML = resultCard(saved); $('another').onclick = () => { regAnother = true; view(); }; paintTicket(saved); return; }
   if (!st.on) {
     v.innerHTML = `<div class="card"><h2 style="margin:0 0 6px">Not available right now</h2><p class="mut" style="margin:0">Free slot registration is closed. Regular tickets are still on sale.</p><a class="btn fs-cta" style="display:block;text-align:center;text-decoration:none" href="index.html">Buy a ticket</a></div>`;
     return;
