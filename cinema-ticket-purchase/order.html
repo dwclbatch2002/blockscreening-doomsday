@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="https://dwclbatch2002.github.io/blockscreening-doomsday/cinema-ticket-purchase/og-image-v3.jpg">
 <link rel="stylesheet" href="app.css?v=21">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="qrcode.js"></script><script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script><script src="sfx.js?v=1"></script>
+<script src="qrcode.js"></script><script src="config.js"></script><script src="modal.js?v=1"></script><script src="common.js?v=22"></script><script src="sfx.js?v=1"></script><script src="save-helper.js?v=1"></script>
 <script>(function(){var f=window.fieldErr;if(f)window.fieldErr=function(){try{errSound()}catch(_){};return f.apply(this,arguments)}})()</script>
 <style>/* scroll smoothness: no live blur behind cards, steady background layer */
 .card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,18,12,.88)}
@@ -805,7 +805,7 @@ function viewApproved() {
     if (b.dataset.rn) editName(b.dataset.rn);
   };
   const all = $('dlAll');
-  if (all) all.onclick = async () => { for (const t of ready) { download(t.ref); await new Promise(ok => setTimeout(ok, 500)); } };
+  if (all) all.onclick = () => saveTicketImages(ready.filter(t => imgs[t.ref]).map(t => ({ url: imgs[t.ref], name: `ticket-${t.ref}.png` })));
   (async () => {
     for (const t of ready) {
       const r = t.ref;
@@ -850,8 +850,7 @@ async function editName(ref) {
 }
 function download(ref) {
   if (!imgs[ref]) return;
-  const a = document.createElement('a'); a.href = imgs[ref]; a.download = `ticket-${ref}.png`;
-  document.body.appendChild(a); a.click(); a.remove();
+  saveTicketImages([{ url: imgs[ref], name: `ticket-${ref}.png` }]);
 }
 
 load(true);

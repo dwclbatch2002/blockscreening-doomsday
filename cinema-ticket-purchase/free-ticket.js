@@ -30,7 +30,7 @@ async function drawFreeTicket(t) {
   x.fillStyle = '#9db3a8'; x.font = F(400, 28); x.fillText('Show this ticket and your ID at the entrance.', 450, 1608); x.fillText('Your seat is fixed and cannot be changed.', 450, 1648);
   return { url: c.toDataURL('image/png'), no };
 }
-function ftSave(url, no) { const a = document.createElement('a'); a.href = url; a.download = 'ticket-' + no + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+function ftSave(url, no) { saveTicketImages([{ url, name: 'ticket-' + no + '.png' }]); }
 async function ftCopy(text) {
   try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (_) {}
   try { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999);
