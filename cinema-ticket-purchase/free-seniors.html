@@ -26,6 +26,14 @@
 .fs-seat span.s{display:block;margin-top:2px;color:var(--ink);font-size:.95rem}
 .fs-ok{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(57,255,122,.45);background:rgba(57,255,122,.1);color:var(--acc);margin:0 auto 8px}
 .fs-mid{text-align:center}
+.fs-when{display:grid;gap:8px;text-align:left;margin:14px 0 0;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.fs-when div{display:flex;gap:12px;align-items:center;font-size:.95rem}
+.fs-when svg{flex:none;color:var(--gold)}
+.fs-when b{display:block;line-height:1.25}.fs-when small{display:block;color:var(--mut);font-size:.8rem}
+.fs-bring{margin:14px 0 0;padding:14px;border-radius:14px;border:2px solid var(--gold);background:rgba(255,216,58,.1);text-align:center}
+.fs-bring h3{margin:0 0 4px;color:var(--gold);font-size:1.05rem;letter-spacing:.02em}
+.fs-bring p{margin:0 0 10px;font-size:.92rem}
+.fs-bring svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
 .fs-small{font-size:.8rem;color:var(--mut);margin:12px 0 0;line-height:1.5}
 .fs-cta{width:100%;margin-top:16px;padding:14px 20px;font-size:1rem}
 .fs-sk{height:120px;border-radius:12px;background:rgba(255,255,255,.05)}
@@ -59,6 +67,23 @@ function counter() {
 }
 const FIXED = `<div class="fs-fixed"><b>Please note:</b> free-slot seats are <b>fixed and assigned automatically</b>, in the order people register. You cannot choose, change, or swap your seat.</div>`;
 
+const ID_ART = `<svg viewBox="0 0 300 190" role="img" aria-label="Sample picture of a Senior Citizen ID card">
+  <rect x="2" y="2" width="296" height="186" rx="14" fill="#f3f6ee" stroke="#9fb08a" stroke-width="2"/>
+  <rect x="2" y="2" width="296" height="38" rx="14" fill="#2f6b3a"/><rect x="2" y="26" width="296" height="14" fill="#2f6b3a"/>
+  <text x="150" y="26" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#fff" letter-spacing="1.5">SENIOR CITIZEN ID</text>
+  <rect x="18" y="56" width="82" height="100" rx="6" fill="#dfe6d6" stroke="#9fb08a"/>
+  <circle cx="59" cy="92" r="17" fill="#b4c1a5"/><path d="M26 152c2-24 18-34 33-34s31 10 33 34z" fill="#b4c1a5"/>
+  <rect x="116" y="62" width="150" height="9" rx="4" fill="#c5cfb9"/><rect x="116" y="82" width="110" height="9" rx="4" fill="#c5cfb9"/>
+  <rect x="116" y="102" width="130" height="9" rx="4" fill="#c5cfb9"/><rect x="116" y="122" width="90" height="9" rx="4" fill="#c5cfb9"/>
+  <rect x="116" y="142" width="64" height="14" rx="3" fill="#2f6b3a" opacity=".85"/>
+  <text x="150" y="178" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7a5c">SAMPLE ONLY &middot; bring your own valid ID</text></svg>`;
+const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const WHEN = `<div class="fs-when">
+  <div>${ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')}<span><b>Saturday, December 19, 2026</b><small>Avengers: Doomsday in 3D</small></span></div>
+  <div>${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span><b>1:00 PM</b><small>Please arrive early</small></span></div>
+  <div>${ico('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}<span><b>A. Bichara Silverscreens, Cinema 4</b><small>DWCL Batch 2002 Block Screening</small></span></div></div>`;
+const BRING = `<div class="fs-bring"><h3>BRING YOUR VALID SENIOR CITIZEN ID</h3><p>No ID, no free seat. Show this screen <b>and</b> your valid Senior Citizen ID at the door.</p>${ID_ART}</div>`;
+
 function resultCard(r) {
   const s = seatLabel(r.seat);
   return `<div class="card ok fs-mid">
@@ -66,9 +91,10 @@ function resultCard(r) {
     <h2 style="margin:0">You're in, ${esc(first(r.name))}</h2>
     <p class="mut" style="margin:.3em 0 0">Free slot ${esc(r.slot)} of ${esc(r.total || TOTAL_LABEL)} is yours.</p>
     <div class="fs-seat"><span class="l">Your seat</span><b>Row ${esc(s.row)} &middot; Seat ${esc(s.num)}</b><span class="s">${esc(r.name)}</span></div>
-    <p style="margin:10px 0 0">December 19, 2026 &middot; 1:00 PM<br>A. Bichara Silverscreens, Cinema 4</p>
+    ${WHEN}
     ${FIXED.replace('margin:16px 0 4px', '')}
-    <div class="note keepid" style="text-align:left"><b>Take a screenshot of this screen.</b> Show it with your <b>valid Senior Citizen ID</b> at the door.</div>
+    ${BRING}
+    <div class="note keepid" style="text-align:left"><b>Take a screenshot of this screen</b> so you can show it at the door.</div>
     <button class="btn alt sm" id="another" type="button" style="margin-top:14px">Register another person</button>
   </div>`;
 }
@@ -95,7 +121,9 @@ function view() {
   const keepName = $('nm') ? $('nm').value : '', keepChk = $('ag') ? $('ag').checked : false;
   v.innerHTML = `<div class="card">${counter()}
     <p style="margin:16px 0 0">The first ${esc(st.total)} names to register get a <b>free slot</b> to watch Avengers: Doomsday in 3D. Only your name is needed.</p>
+    ${WHEN}
     ${FIXED}
+    ${BRING}
     <form id="f" novalidate autocomplete="off">
       <label for="nm">Full name (as shown on your Senior Citizen ID)</label>
       <input id="nm" type="text" maxlength="80" autocomplete="name" autocapitalize="words" placeholder="Juan Dela Cruz" required>
