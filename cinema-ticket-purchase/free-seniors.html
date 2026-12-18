@@ -46,7 +46,7 @@
 $('brandslot').outerHTML = BRAND_HTML;
 const KEY = 'free_slot_v1';
 const TOTAL_LABEL = 30;
-let st = null, saved = null, busy = false, regAnother = false, timer = null;
+let st = null, saved = null, busy = false, regAnother = false, timer = null, kind = '', sig = '';
 
 try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { saved = null; }
 const seatLabel = s => { const m = /^([A-Z])(\d+)$/.exec(s || ''); return m ? { row: m[1], num: m[2] } : { row: '', num: s || '' }; };
@@ -54,8 +54,8 @@ const first = n => String(n || '').trim().split(/\s+/)[0] || '';
 
 function counter() {
   const tot = st.total || TOTAL_LABEL, reg = Math.min(st.registered || 0, tot), left = Math.max(tot - reg, 0), pct = tot ? Math.round(reg * 100 / tot) : 0;
-  return `<div class="fs-count"><b>${reg} of ${tot} registered</b><span class="${left ? 'mut' : ''}" style="${left ? '' : 'color:var(--err);font-weight:700'}">${left ? left + ' left' : 'Full'}</span></div>
-    <div class="fs-bar${left ? '' : ' full'}" role="img" aria-label="${reg} of ${tot} slots taken"><i style="width:${pct}%"></i></div>`;
+  return `<div id="cnt"><div class="fs-count"><b>${reg} of ${tot} registered</b><span class="${left ? 'mut' : ''}" style="${left ? '' : 'color:var(--err);font-weight:700'}">${left ? left + ' left' : 'Full'}</span></div>
+    <div class="fs-bar${left ? '' : ' full'}" role="img" aria-label="${reg} of ${tot} slots taken"><i style="width:${pct}%"></i></div></div>`;
 }
 const FIXED = `<div class="fs-fixed"><b>Please note:</b> free-slot seats are <b>fixed and assigned automatically</b>, in the order people register. You cannot choose, change, or swap your seat.</div>`;
 
@@ -73,8 +73,14 @@ function resultCard(r) {
   </div>`;
 }
 
+function kindOf() {
+  if (!st) return 'error';
+  if (saved && !regAnother) return 'saved';
+  if (!st.on) return 'off';
+  return Math.max((st.total || 0) - (st.registered || 0), 0) ? 'form' : 'full';
+}
 function view() {
-  const v = $('view');
+  const v = $('view'); kind = kindOf();
   if (!st) { v.innerHTML = `<div class="card"><p style="margin:0">We couldn't load this page right now. Check your connection and <a href="" onclick="location.reload();return false">try again</a>.</p></div>`; return; }
   if (saved && !regAnother) { v.innerHTML = resultCard(saved); $('another').onclick = () => { regAnother = true; view(); }; return; }
   if (!st.on) {
@@ -126,9 +132,14 @@ async function submit(e) {
 }
 
 async function load() {
-  try { const { data, error } = await sb.rpc('free_status'); if (error) throw error; st = data; } catch (_) { if (!st) st = null; }
-  if (!busy && !(document.activeElement && document.activeElement.id === 'nm' && $('nm').value)) view();
-  else if (st && $('view').querySelector('.fs-count')) { const c = $('view').querySelector('.fs-count').parentNode; const tmp = document.createElement('div'); tmp.innerHTML = counter(); c.querySelector('.fs-count').outerHTML = tmp.children[0].outerHTML; c.querySelector('.fs-bar').outerHTML = tmp.children[1].outerHTML; }
+  let nst = st;
+  try { const { data, error } = await sb.rpc('free_status'); if (error) throw error; nst = data; } catch (_) { if (!st) nst = null; }
+  const ns = JSON.stringify(nst);
+  if (ns === sig && st) return;                       // nothing changed: leave the page alone (no flicker)
+  sig = ns; st = nst;
+  if (busy) return;
+  if (kindOf() !== kind || kind === 'error') view();    // the screen itself changed (open, full, closed)
+  else if ($('cnt')) { const t = document.createElement('div'); t.innerHTML = counter(); $('cnt').innerHTML = t.firstChild.innerHTML; }   // only the numbers changed
 }
 load(); timer = setInterval(() => { if (!document.hidden) load(); }, 20000);
 </script>
