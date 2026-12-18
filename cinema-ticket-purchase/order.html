@@ -790,13 +790,14 @@ function viewApproved() {
   ${locked.length ? reserveCard() : ''}
   ${namesCard()}
   ${bad.length ? `<div class="err"><b>${bad.length === 1 ? 'One ticket is' : bad.length + ' tickets are'} not valid right now:</b> ${bad.map(t => esc(t.ref)).join(', ')}. Please contact the organizer and give your order code <b>${esc(O.code)}</b>.</div>` : ''}
+  ${ready.length > 1 ? `<div style="text-align:center;margin:0 0 12px"><button class="btn" id="dlAll" type="button" style="width:100%">Download all ${ready.length} tickets</button><div class="mut small" style="margin-top:6px">Saves each ticket as its own picture</div></div>` : ''}
   <div class="tickets" id="tickets">${O.tickets.map(t => !ok(t) ? `<figure class="tk" data-ref="${esc(t.ref)}"><div class="ph" style="aspect-ratio:auto;height:140px;text-align:center">${esc(t.ref)}<br>Not valid right now</div></figure>`
       : !unlocked(t) ? `<figure class="tk lock" data-ref="${esc(t.ref)}"><div class="lk"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MICO.lock}</svg></div><b class="rf">${esc(t.ref)}</b><span class="mut">${esc(t.holder)}</span>Reserve your seat to unlock this ticket.</div></figure>`
       : `<figure class="tk" data-ref="${esc(t.ref)}">
       <div class="ph">Preparing ticket\u2026</div>
       <figcaption><button class="btn sm" data-dl="${esc(t.ref)}" type="button">Download</button>
       <button class="btn alt sm" data-cp="${esc(t.ref)}" type="button">Copy number</button></figcaption></figure>`).join('')}</div>
-  ${ready.length > 1 ? `<p style="text-align:center"><button class="btn alt" id="dlAll" type="button">Download all tickets</button></p>` : ''}`;
+`;
 
   view.onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
