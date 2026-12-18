@@ -17,7 +17,14 @@
 .fa-st div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(2,10,6,.5)}
 .fa-st b{display:block;font-size:1.4rem;line-height:1.2}.fa-st span{font-size:.8rem;color:var(--mut)}
 .fa-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
-.fa-tools input{flex:1 1 200px;max-width:340px}
+.fa-sb{position:relative;flex:1 1 200px;max-width:340px}
+.fa-sb input{width:100%;padding-right:46px}
+.fa-sb input[type=search]::-webkit-search-cancel-button{display:none}
+.sclr{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:0;border-radius:50%;cursor:pointer;padding:0;color:#cfe0d6}
+.sclr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.sclr:hover,.sclr:focus-visible{background:rgba(255,139,156,.25);color:#ff8b9c;outline:0}
+#q:placeholder-shown+.sclr{display:none}   /* nothing typed: no x */
+
 table.fa{width:100%;border-collapse:collapse;font-size:.92rem}
 table.fa th{text-align:left;font-size:.78rem;color:var(--mut);padding:8px;border-bottom:1px solid var(--line);font-weight:700}
 table.fa td{padding:9px 8px;border-bottom:1px solid rgba(36,80,58,.5);vertical-align:middle}
@@ -112,7 +119,7 @@ header.fa-top{display:block;text-align:center}
 
   <div class="card">
     <div class="fa-tools">
-      <input id="q" type="search" placeholder="Search name or seat" aria-label="Search" autocomplete="off">
+      <div class="fa-sb"><input id="q" type="search" placeholder="Search name or seat" aria-label="Search" autocomplete="off"><button type="button" id="qclr" class="sclr" aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <button class="btn alt sm" id="refresh" type="button">Refresh</button>
       <button class="btn sm" id="csv" type="button">Export CSV</button>
       <button class="btn alt sm" id="cpn" type="button">Copy names</button>
@@ -281,6 +288,7 @@ $('rows').onclick = async e => {
   finally { busy = false; }
 };
 $('q').oninput = () => D && draw();
+$('qclr').onclick = () => { const q = $('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); };
 $('refresh').onclick = async () => { const b = $('refresh'); b.disabled = true; b.textContent = 'Refreshing…'; await Promise.all([load(), new Promise(r => setTimeout(r, 500))]); b.disabled = false; b.textContent = 'Refresh'; };
 $('cpl').onclick = () => { const u = new URL('free-seniors.html', location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied'), () => ui.prompt('Copy this link', { value: u, title: 'Registration link' })); };
 $('cpn').onclick = () => { if (!D || !D.rows.length) return toast('No names yet'); const t = D.rows.map(r => r.slot + '. ' + r.name + ' (' + r.seat + ')').join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Names copied'), () => ui.prompt('Copy the list', { value: t, title: 'Names' })); };

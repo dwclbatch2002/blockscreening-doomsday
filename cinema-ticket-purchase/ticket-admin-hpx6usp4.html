@@ -46,6 +46,11 @@
 .rcount>b:first-child{margin-right:.3em}
 .rcount{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
 .rsep{display:inline-block;width:1px;height:14px;background:rgba(255,255,255,.3);margin:0 12px}
+.sclr{position:absolute;right:42px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:0;border-radius:50%;cursor:pointer;padding:0;color:#cfe0d6}
+.sclr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.sclr:hover,.sclr:focus-visible{background:rgba(255,139,156,.25);color:#ff8b9c;outline:0}
+#q:placeholder-shown+.sclr{display:none}   /* nothing typed: no x */
+.tools .sbox input{padding-right:84px}
 .tools .sbox{margin:0;width:300px;max-width:100%;transition:width .2s}.tools .sbox:focus-within{width:400px}
 .tools #readslot:empty{display:none}
 .ib.r::after{left:0;right:auto;transform:none}
@@ -199,7 +204,7 @@ body::before{background:linear-gradient(rgba(3,8,5,.62),rgba(3,8,5,.9)),url(doom
   <div class="filters">
     <div class="tabs" id="tabs"></div>
     <div class="tools"><span id="rcount" class="rcount" aria-live="polite"></span><span id="readslot"></span>
-      <div class="sbox"><input id="q" placeholder="Search name, email, phone, code or ref" aria-label="Search orders" autocomplete="off">
+      <div class="sbox"><input id="q" placeholder="Search name, email, phone, code or ref" aria-label="Search orders" autocomplete="off"><button type="button" id="qclr" class="sclr" aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button type="button" id="qgo" class="sgo" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div></div>
   </div>
   <div class="err" id="aerr" role="alert" hidden></div>
@@ -335,6 +340,7 @@ $('refresh').onclick = async () => {
 $('q').oninput = () => { SHOW = STEP; draw(); };
 { const sp = new URLSearchParams(location.search).get('q'); if (sp) { $('q').value = sp; tab = 'all'; } }
 $('qgo').onclick = () => { draw(); $('q').focus(); };
+$('qclr').onclick = () => { const q = $('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.focus(); };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); draw(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) loadAll(); });
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !$('app').hidden) showLogin('You were signed out. Please sign in again.'); });
