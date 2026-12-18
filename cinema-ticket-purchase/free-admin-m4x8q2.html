@@ -45,7 +45,6 @@ table.fa td{padding:9px 8px;border-bottom:1px solid rgba(36,80,58,.5);vertical-a
 .ms.reg{background:#f28c28;color:#2a1500;box-shadow:none;cursor:pointer}
 .ms.bk{background:#6b2231;color:#f0a9b6;box-shadow:inset 0 0 0 1px #8f3347}
 .ms.hd{background:#6b5a1b;color:#e8d68a;box-shadow:inset 0 0 0 1px #8f7a28}
-.ms.rp{outline:2px dashed #fff;outline-offset:-4px}
 .ms.sel{box-shadow:0 0 0 2px #fff;position:relative;z-index:1}
 .mscr{margin:18px auto 0;width:70%;text-align:center;padding:8px;border-radius:4px 4px 30px 30px;background:linear-gradient(#d5dde0,#76828a);color:#0b3a1c;font-weight:700;letter-spacing:.5em;font-size:.8rem;box-shadow:0 -14px 34px rgba(190,230,255,.22)}
 .fa-info{min-height:1.5em;margin-top:10px;font-size:.92rem}
@@ -101,7 +100,7 @@ header.fa-top{display:block;text-align:center}
       <div class="fa-maph"><b>Where they sit</b><span class="mut small">Tap a seat to see who it is</span></div>
       <div id="map" aria-label="Seat map of the free slots"></div>
       <div class="fa-info" id="minfo" aria-live="polite"></div>
-      <div class="fa-lg"><span><i style="background:#f28c28"></i>Taken by a registered name</span><span><i style="background:rgba(242,140,40,.18);box-shadow:inset 0 0 0 1.5px #f28c28"></i>Locked, not yet taken</span><span><i style="outline:2px dashed #fff;outline-offset:-3px;background:#f28c28"></i>Replacement seat</span><span><i style="background:#6b2231;box-shadow:inset 0 0 0 1px #8f3347"></i>Bought by ticket buyers</span><span><i style="background:#6b5a1b;box-shadow:inset 0 0 0 1px #8f7a28"></i>On hold (unpaid)</span><span><i style="background:#10201a;box-shadow:inset 0 0 0 1px #1d3a2b"></i>Other seats</span></div>
+      <div class="fa-lg"><span><i style="background:#f28c28"></i>Taken by a registered name</span><span><i style="background:rgba(242,140,40,.18);box-shadow:inset 0 0 0 1.5px #f28c28"></i>Locked, not yet taken</span><span><i style="background:#6b2231;box-shadow:inset 0 0 0 1px #8f3347"></i>Bought by ticket buyers</span><span><i style="background:#6b5a1b;box-shadow:inset 0 0 0 1px #8f7a28"></i>On hold (unpaid)</span><span><i style="background:#10201a;box-shadow:inset 0 0 0 1px #1d3a2b"></i>Other seats</span></div>
     </div>
     <div class="fa-note mut">Registration page: <a id="plink" href="free-seniors.html" target="_blank" rel="noopener">free-seniors.html</a> <button class="fa-link" id="cpl" type="button">Copy link</button></div>
   </div>
@@ -196,7 +195,7 @@ function drawMap() {
       h += `<div class="mblk" style="width:${w * (u + 2)}px;margin-right:${bi < PLAN[l].length - 1 ? u + 2 : 0}px${al === 'e' ? ';justify-content:flex-end' : ''}">`;
       for (let n = a; n <= b; n++) {
         const id = l + n, r = reg[id], o = open.has(id), cls = r ? 'reg' : o ? 'opn' : sold.has(id) ? 'bk' : held.has(id) ? 'hd' : '';
-        h += `<button type="button" class="ms ${cls}${rep.has(id) ? ' rp' : ''}${selSeat === id ? ' sel' : ''}" data-seat="${id}" style="width:${u}px;height:${Math.round(u * .9)}px;font-size:${Math.max(6, Math.floor(u * .38))}px" aria-label="${id}${r ? ', ' + esc(r.name) : o ? ', locked, not yet taken' : sold.has(id) ? ', bought by a ticket buyer' : held.has(id) ? ', on hold' : ''}" title="${id}${r ? ': ' + esc(r.name) : ''}"${r || o ? '' : ' tabindex="-1"'}>${u >= 20 ? id : n}</button>`;
+        h += `<button type="button" class="ms ${cls}${selSeat === id ? ' sel' : ''}" data-seat="${id}" style="width:${u}px;height:${Math.round(u * .9)}px;font-size:${Math.max(6, Math.floor(u * .38))}px" aria-label="${id}${r ? ', ' + esc(r.name) : o ? ', locked, not yet taken' : sold.has(id) ? ', bought by a ticket buyer' : held.has(id) ? ', on hold' : ''}" title="${id}${r ? ': ' + esc(r.name) : ''}"${r || o ? '' : ' tabindex="-1"'}>${u >= 20 ? id : n}</button>`;
       }
       h += '</div>';
     });
