@@ -539,6 +539,7 @@ function fitStats() {                                    // big numbers (e.g. re
   });
 }
 addEventListener('resize', () => fitStats());
+try { let fq = 0; new ResizeObserver(() => { cancelAnimationFrame(fq); fq = requestAnimationFrame(fitStats); }).observe(document.getElementById('stats')); } catch (_) {}   // also re-fit when the tiles first appear or change size (e.g. the page was drawn while hidden)
 try { document.fonts && document.fonts.ready.then(() => fitStats()); } catch (_) {}
 const setHtml = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };           // only rewrite a block when its content really changed: no flicker, scroll position and hover stay put
 /* ---------- motion & small visuals (all short, one-time effects: nothing runs continuously except one slow pulse on pending badges) ---------- */
