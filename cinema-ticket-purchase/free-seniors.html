@@ -91,7 +91,7 @@ function resultCard(r) {
     <h2 style="margin:0">You're in, ${esc(first(r.name))}</h2>
     <p class="mut" style="margin:.3em 0 0">Free slot ${esc(r.slot)} of ${esc(r.total || TOTAL_LABEL)} is yours.</p>
     <figure class="tk fs-tk"><img id="tkimg" alt="Your free ticket: Row ${esc(s.row)}, Seat ${esc(s.num)}" hidden><div class="ph" id="tkph"></div></figure>
-    <button class="btn fs-cta" id="tksave" type="button" disabled>Save my ticket (picture)</button>
+    <button class="btn fs-cta" id="tksave" type="button" disabled>Save my ticket (as image)</button>
     <p class="fs-small" style="margin-top:8px">If the picture opens instead, press and hold it, then tap Save.</p>
     ${r.token ? `<div class="fs-link"><h3>YOUR TICKET LINK</h3><p>Save this link. You can open your ticket again anytime, even if you lose the picture.</p><div class="u" id="tklink">${esc(ftLink(r.token))}</div><button class="btn" id="tkcopy" type="button">Copy my ticket link</button></div>` : ''}
     ${FIXED.replace('margin:16px 0 4px', '')}
