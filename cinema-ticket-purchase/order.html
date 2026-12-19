@@ -99,6 +99,10 @@ dialog.zm .zm-st img{display:block;margin:0;border-radius:0;max-width:100%;max-h
 .hb-w{font-size:.86rem;line-height:1.45;color:var(--ink);max-width:34em}
 .hb-w b{color:var(--gold)}
 .holdbox.low{border-color:#ff5b6e;background:rgba(255,59,92,.1)}.holdbox.low .hb-l,.holdbox.low .hb-w b{color:#ff8b9c}.holdbox.low .hb-t{color:#ffe3e9;text-shadow:0 0 14px rgba(255,59,92,.7);animation:hbpulse 1s ease-in-out infinite}
+label[for=file]{display:block;font-size:1.3rem;font-weight:800;color:#39ff7a;margin-top:22px}
+label[for=file]::after{content:'REQUIRED';margin-left:10px;font-size:.7rem;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:#ffd83a;color:#2a2000;vertical-align:middle}
+#file{width:100%;box-sizing:border-box;padding:22px 14px;font-size:1.05rem;border:2px dashed #39ff7a;border-radius:14px;background:rgba(57,255,122,.07);color:#e8f1ec;cursor:pointer}
+#file::file-selector-button{font:inherit;font-size:1.1rem;font-weight:800;padding:14px 18px;margin-right:12px;border:0;border-radius:10px;background:#39ff7a;color:#04210f;cursor:pointer}
 .holdbox.end{border-color:#ff5b6e;background:rgba(255,59,92,.12)}.holdbox.end .hb-t{color:#ff8b9c;text-shadow:none}.holdbox.end .hb-l{color:#ff8b9c}
 @keyframes hbpulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.holdbox.low .hb-t{animation:none}}
